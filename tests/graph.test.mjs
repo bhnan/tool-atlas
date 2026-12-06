@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
-import {graph,validateGraph,get,partUsers,materialUsers,makerUsers,path} from '../dist/data/graph.js';
+import {graph,validateGraph,get,partUsers,materialUsers,makerUsers,parentParts,descendantParts,metrics,path} from '../dist/data/graph.js';
 
 test('catalog and static pages have one source of truth',()=>{
- assert.equal(graph.tools.length,8);assert.equal(graph.parts.length,3);assert.equal(graph.materials.length,4);assert.equal(graph.makers.length,3);
+ assert.equal(graph.tools.length,8);assert.equal(graph.tools.filter(t=>t.status==='已完成').length,2);
  for(const kind of ['parts','materials','makers'])for(const item of graph[kind])assert(existsSync(`dist/${kind}/${item.id}/index.html`));
  for(const tool of graph.tools.filter(t=>t.status==='已完成'))assert(existsSync(`dist/${tool.detail}index.html`));
  assert.equal(path('materials','wood','../../'),'../../materials/wood/');
@@ -25,7 +25,7 @@ test('missing, duplicate and wrong-type references fail loudly',()=>{
  assert.throws(()=>get('materials','missing'));
 });
 test('all produced pages use relative internal paths',()=>{
- for(const f of ['dist/index.html','dist/evolution/index.html','dist/tools/index.html','dist/tools/hand-drill/index.html',...['parts','materials','makers'].flatMap(kind=>[`dist/${kind}/index.html`,...graph[kind].map(x=>`dist/${kind}/${x.id}/index.html`)])]){
+ for(const f of ['dist/index.html','dist/evolution/index.html','dist/tools/index.html','dist/tools/hand-drill/index.html','dist/tools/electric-drill/index.html',...['parts','materials','makers'].flatMap(kind=>[`dist/${kind}/index.html`,...graph[kind].map(x=>`dist/${kind}/${x.id}/index.html`)])]){
   const text=readFileSync(f,'utf8');assert(!/\b(?:src|href)\s*=\s*["']\//i.test(text),f);
  }
 });
@@ -38,4 +38,19 @@ test('material media and attribution exist for each linked material',()=>{
 });
 test('all explicit part and maker IDs resolve',()=>{
  for(const part of graph.parts){for(const id of part.materialIds)assert.equal(get('materials',id).id,id);for(const id of part.makerIds)assert.equal(get('makers',id).id,id);}
+});
+
+test('subassemblies drive reverse uses and comparison metrics',()=>{
+ assert.deepEqual(parentParts('armature-core').map(p=>p.id),['armature']);
+ assert.deepEqual(partUsers('armature-core').map(t=>t.id),['electric-drill']);
+ assert(descendantParts('electric-drill').some(p=>p.id==='chuck-jaw'));
+ const h=metrics('hand-drill'),e=metrics('electric-drill');
+ assert.deepEqual(h,{partTypes:3,majorTypes:3,materialTypes:3,makerTypes:3,longestChain:2});
+ assert.deepEqual(e,{partTypes:20,majorTypes:16,materialTypes:6,makerTypes:7,longestChain:3});
+ assert.equal(get('parts','chuck-jaw').quantity,3);assert.equal(get('parts','housing-screw').quantity,6);
+});
+test('cycles and missing nested references fail',()=>{
+ const missing=structuredClone(graph);missing.parts.find(p=>p.id==='armature').childPartIds.push('not-real');assert.throws(()=>validateGraph(missing),/missing parts/);
+ const cycle=structuredClone(graph);cycle.parts.find(p=>p.id==='armature-core').childPartIds=['armature'];assert.throws(()=>validateGraph(cycle),/cycle/);
+ const source=structuredClone(graph);source.parts.find(p=>p.id==='armature-core').source='not-real';assert.throws(()=>validateGraph(source),/missing part source/);
 });

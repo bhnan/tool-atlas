@@ -1,0 +1,68 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// A teaching diagram, not the measured construction of a particular drill.
+export function mountModel({viewport,onSelect=()=>{},onMarkers=()=>{}}){
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;viewport.appendChild(renderer.domElement);
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100);
+ const resetView=()=>{camera.position.set(3,3,14);controls.target.set(0,.2,0);controls.update()};
+ const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=5;controls.maxDistance=18;resetView();
+ scene.add(new THREE.HemisphereLight(0xffffff,0x98ae9d,2));
+ const light=new THREE.DirectionalLight(0xfff5db,2.4);light.position.set(4,8,7);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.camera.left=-7;light.shadow.camera.right=7;light.shadow.camera.top=7;light.shadow.camera.bottom=-7;scene.add(light);
+ const material=(color,opts={})=>new THREE.MeshStandardMaterial({color,roughness:.72,...opts});
+ const mats={shell:material(0x4d806b),motor:material(0x9baba1),copper:material(0xb87546),steel:material(0x84918b,{metalness:.45}),dark:material(0x46514b),plastic:material(0x344f46),gold:material(0xd0a55c),highlight:material(0xf0c46b)};
+ const world=new THREE.Group();scene.add(world);const clickable=[],markers={},selectable=[];
+ function add(id,geometry,mat,parent=world){const mesh=new THREE.Mesh(geometry,mat);mesh.userData.part=id;mesh.userData.original=mat;mesh.castShadow=true;mesh.receiveShadow=true;parent.add(mesh);clickable.push(mesh);selectable.push(mesh);if(!markers[id])markers[id]=mesh;return mesh}
+ function box(id,w,h,d,mat,x,y,z,parent=world){let m=add(id,new THREE.BoxGeometry(w,h,d),mat,parent);m.position.set(x,y,z);return m}
+ function cylinder(id,r1,r2,len,mat,x,y,z,parent=world){let m=add(id,new THREE.CylinderGeometry(r1,r2,len,32),mat,parent);m.rotation.z=Math.PI/2;m.position.set(x,y,z);return m}
+ // Each side is a single solid half of a pistol-shaped case. Exploding moves them sideways.
+ const shape=new THREE.Shape();shape.moveTo(-2.6,.63);shape.lineTo(1.12,.63);shape.lineTo(1.35,.38);shape.lineTo(1.35,-.45);shape.lineTo(-.85,-.45);shape.lineTo(-1.12,-2.20);shape.lineTo(-2.05,-2.20);shape.lineTo(-1.75,-.46);shape.lineTo(-2.6,-.36);shape.closePath();
+ const shellGeometry=new THREE.ExtrudeGeometry(shape,{depth:.27,bevelEnabled:true,bevelThickness:.05,bevelSize:.05,bevelSegments:2});
+ const left=new THREE.Group(),right=new THREE.Group();world.add(left,right);
+ add('housing-left',shellGeometry,mats.shell,left);add('housing-right',shellGeometry,mats.shell,right);
+ left.position.z=-.32;right.position.z=.05;
+ // Components stand inside the half-shells and are deliberately enlarged for legibility.
+ const rotating=new THREE.Group();world.add(rotating);rotating.position.set(-.95,.10,0);
+ cylinder('armature',.32,.32,1.13,mats.motor,0,0,0,rotating);
+ for(let i=0;i<8;i++){let rib=box('armature',.9,.06,.06,mats.copper,0,Math.cos(i*Math.PI/4)*.30,Math.sin(i*Math.PI/4)*.30,rotating);rib.rotation.x=i*Math.PI/4}
+ cylinder('armature',.23,.23,.25,mats.copper,-.72,0,0,rotating);
+ for(const y of [-.49,.49])box('field-coil',1.05,.22,.43,mats.copper,-.95,y,0);
+ for(const z of [-.30,.30]){box('brush-holder',.22,.22,.12,mats.plastic,-1.66,.08,z);box('carbon-brush',.15,.13,.09,mats.dark,-1.66,.08,z*.7)}
+ const fan=new THREE.Group();world.add(fan);fan.position.set(-1.9,.1,0);
+ cylinder('cooling-fan',.23,.23,.12,mats.plastic,0,0,0,fan);
+ for(let i=0;i<5;i++){let b=box('cooling-fan',.08,.22,.09,mats.plastic,0,Math.cos(i*Math.PI*2/5)*.25,Math.sin(i*Math.PI*2/5)*.25,fan);b.rotation.x=i*Math.PI*2/5}
+ const trigger=box('trigger-switch',.47,.40,.34,mats.gold,-1.10,-.66,0);trigger.rotation.z=.13;
+ const gear1=new THREE.Group(),gear2=new THREE.Group(),pinion1=new THREE.Group(),pinion2=new THREE.Group();world.add(gear1,gear2,pinion1,pinion2);gear1.position.set(.05,.12,0);pinion1.position.set(-.34,.12,0);pinion2.position.set(.05,.12,.20);gear2.position.set(.57,.12,.20);
+ for(const [g,r,id] of [[pinion1,.14,'gear-stage-one'],[gear1,.25,'gear-stage-one'],[pinion2,.14,'gear-stage-two'],[gear2,.38,'gear-stage-two']]){
+  const disc=add(id,new THREE.CylinderGeometry(r,r,.16,24),mats.steel,g);disc.rotation.x=Math.PI/2;
+  for(let i=0;i<10;i++){const tooth=box(id,.09,.10,.17,mats.steel,Math.cos(i*Math.PI/5)*r,Math.sin(i*Math.PI/5)*r,0,g);tooth.rotation.z=i*Math.PI/5}
+ }
+ cylinder('spindle',.10,.10,.92,mats.steel,1.12,.1,0);
+ cylinder('bearing',.17,.17,.12,mats.dark,.76,.1,0);cylinder('bearing',.17,.17,.12,mats.dark,1.23,.1,0);
+ const chuck=new THREE.Group();world.add(chuck);chuck.position.set(1.78,.1,0);
+ cylinder('chuck',.31,.31,.80,mats.steel,0,0,0,chuck);cylinder('chuck',.34,.34,.15,mats.dark,-.28,0,0,chuck);
+ const jaws=[];
+ for(let i=0;i<3;i++){const jaw=box('chuck',.45,.10,.10,mats.dark,.49,0,0,chuck);jaw.userData.angle=i*Math.PI*2/3;jaws.push(jaw)}
+ // Drill bit is an external teaching prop, not a counted drill component.
+ const bit=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1.05,12),mats.steel);bit.rotation.z=Math.PI/2;bit.position.set(2.62,.1,0);bit.castShadow=true;world.add(bit);
+ const key=new THREE.Group();world.add(key);key.position.set(1.58,.44,.29);
+ const keyShaft=add('chuck-key',new THREE.CylinderGeometry(.055,.055,.48,16),mats.steel,key);keyShaft.position.y=.12;box('chuck-key',.52,.08,.08,mats.steel,0,.35,0,key);
+ const cord=add('power-cord',new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(-1.7,-2.12,0),new THREE.Vector3(-2.1,-2.45,0),new THREE.Vector3(-2.8,-2.42,.1),new THREE.Vector3(-3.2,-2.2,.2)]),32,.075,10,false),mats.dark);
+ box('power-cord',.32,.18,.20,mats.dark,-3.3,-2.16,.2);
+ const cordMarker=new THREE.Object3D();cordMarker.position.set(-2.8,-2.42,.1);world.add(cordMarker);markers['power-cord']=cordMarker;
+ for(let i=0;i<6;i++)cylinder('housing-screw',.045,.045,.11,mats.gold,-2.3+(i%3)*1.35,i<3?.48:-.27,.33);
+ const ground=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:.16}));ground.rotation.x=-Math.PI/2;ground.position.y=-2.6;ground.receiveShadow=true;scene.add(ground);
+ let expanded=false,opening=0,speed=0,grip=0,selected=null,last=performance.now();
+ function select(id){selected=id;for(const mesh of selectable)mesh.material=mesh.userData.part===id?mats.highlight:mesh.userData.original}
+ function setGrip(value){grip=Math.max(0,Math.min(1,value));key.rotation.y=grip*Math.PI*2;for(const jaw of jaws){const r=.22-.13*grip;const a=jaw.userData.angle;jaw.position.y=Math.cos(a)*r;jaw.position.z=Math.sin(a)*r;jaw.rotation.x=a}}
+ setGrip(0);
+ const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
+ renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+ renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(clickable,false)[0];if(hit)onSelect(hit.object.userData.part);down=null});
+ const observer=new ResizeObserver(()=>{let w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});observer.observe(viewport);
+ function render(now){requestAnimationFrame(render);const dt=Math.min(.05,(now-last)/1000);last=now;opening+=(Number(expanded)-opening)*Math.min(1,dt*5);left.position.z=-.32-opening*1.05;right.position.z=.05+opening*1.3;right.position.y=-opening*.55;mats.shell.transparent=opening>.01;mats.shell.opacity=1-opening*.78;mats.shell.depthWrite=opening<.01;rotating.rotation.x+=dt*speed*12;fan.rotation.x+=dt*speed*12;pinion1.rotation.z+=dt*speed*12;gear1.rotation.z-=dt*speed*6;pinion2.rotation.z-=dt*speed*6;gear2.rotation.z+=dt*speed*3;chuck.rotation.x+=dt*speed*3;trigger.rotation.z=.13-speed*.16;controls.update();renderer.render(scene,camera);const points={};for(const [id,obj] of Object.entries(markers)){const point=new THREE.Vector3();obj.getWorldPosition(point);point.project(camera);points[id]={x:(point.x+1)*viewport.clientWidth/2,y:(1-point.y)*viewport.clientHeight/2}}onMarkers(points,viewport.clientWidth,viewport.clientHeight)}
+ requestAnimationFrame(render);
+ return {select,explode:value=>{expanded=value},resetView,setSpeed:value=>{speed=Math.max(0,Math.min(1,value))},setGrip};
+}

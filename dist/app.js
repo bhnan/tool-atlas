@@ -1,9 +1,11 @@
 import {graph,get,path} from './data/graph.js';
+import {comparison} from './comparison.js';
 import {esc,icon,top,footer,crumb,link} from './ui.js';
 const root='../../';
 const tool=get('tools','hand-drill'), data=tool.detailData;
 const parts=data.partIds.map(id=>get('parts',id));
 const byId=id=>document.getElementById(id);
+byId('comparison').innerHTML=comparison('hand-drill','electric-drill',root);
 const materialOf=p=>p.materialIds.map(id=>get('materials',id));
 const sourceLink=id=>{const source=data.sources[id];return `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.label)}</a>`};
 const makerLinks=p=>p.makerIds.length?p.makerIds.map(id=>link('makers',id,root)).join('、'):'徒手（复原示意）';

@@ -1,0 +1,80 @@
+export default [
+  {
+    "id": "copper",
+    "name": "铜",
+    "era": "现代（材料示例）",
+    "origin": "金属矿经采选与冶炼得到铜，再加工成导线。",
+    "desc": "导电金属，用于本模型电机绕组与接触件。",
+    "img": "images/copper.jpg",
+    "author": "Raimond Spekking",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:ProfiCook_PC-EKI_1016_-_copper_coil-2587(crop).jpg",
+    "imageNote": "照片为电磁炉铜线圈示例。 图片经缩小或展示裁切。"
+  },
+  {
+    "id": "silicon-steel",
+    "name": "硅钢片",
+    "era": "现代（材料示例）",
+    "origin": "电工钢是在钢中加入硅等元素制成的磁性材料，可轧成薄片。",
+    "desc": "叠片铁芯可用于电机磁路。",
+    "img": "images/silicon-steel.jpg",
+    "author": "MikeRun",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:Core-of-thin-sheets-of-soft-iron.jpg",
+    "imageNote": "照片是薄钢片叠成的铁芯示意；照片未确认具体硅含量。 图片经缩小或展示裁切。"
+  },
+  {
+    "id": "engineering-plastic",
+    "name": "工程塑料",
+    "era": "现代（材料示例）",
+    "origin": "工程塑料由聚合物及添加剂制成，常以颗粒供成型。",
+    "desc": "可注塑成电钻外壳和绝缘支架；具体配方依产品而异。",
+    "img": "images/engineering-plastic.jpg",
+    "author": "Gmhofmann",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:Polyamid-Granulat_4.10.jpg",
+    "imageNote": "照片为聚酰胺颗粒，仅作材料示例。 图片经缩小或展示裁切。"
+  },
+  {
+    "id": "graphite",
+    "name": "石墨",
+    "era": "现代（材料示例）",
+    "origin": "石墨可从天然矿床获得，也可工业合成。",
+    "desc": "含石墨的碳材料可用于电机碳刷，实际刷料通常含其他组分。",
+    "img": "images/graphite.jpg",
+    "author": "Karelj",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Grafit_1.jpg",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:Grafit_1.jpg",
+    "imageNote": "照片为天然石墨矿物示例。 图片经缩小或展示裁切。"
+  },
+  {
+    "id": "steel",
+    "name": "钢",
+    "era": "现代（材料示例）",
+    "origin": "钢由铁及少量碳等元素组成，炼制后可轧制或加工成棒材。",
+    "desc": "本模型用于齿轮、轴、卡盘和紧固件。",
+    "img": "images/steel.jpg",
+    "author": "Alister 77",
+    "license": "Public domain",
+    "licenseUrl": "https://commons.wikimedia.org/wiki/File:Assorted_bar_stock.jpg",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:Assorted_bar_stock.jpg",
+    "imageNote": "照片为不同金属棒料示例，不表示每根均为钢。 图片经缩小或展示裁切。"
+  },
+  {
+    "id": "pvc-insulation",
+    "name": "绝缘护套（PVC 示例）",
+    "era": "现代（材料示例）",
+    "origin": "PVC 是经聚合与配混制成的塑料，可挤出包覆在电线上。",
+    "desc": "示意电源线的绝缘层，实际电缆可能使用其他材料。",
+    "img": "images/pvc-insulation.jpg",
+    "author": "Hafiz n",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "imageUrl": "https://commons.wikimedia.org/wiki/File:3.core.cable.JPG",
+    "imageNote": "照片为 PVC 绝缘三芯电缆，仅作示例。 图片经缩小或展示裁切。"
+  }
+];

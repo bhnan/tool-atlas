@@ -1,4 +1,4 @@
-import {graph,get,partUsers,materialUsers,makerUsers,path} from './data/graph.js';
+import {graph,get,partUsers,materialUsers,makerUsers,parentParts,path} from './data/graph.js';
 import {esc,icon,top,footer,crumb,link,photoCredit} from './ui.js';
 const root=document.body.dataset.root, kind=document.body.dataset.kind, id=document.body.dataset.id;
 const names={tools:'工具',parts:'零件',materials:'材料',makers:'制作工具'};
@@ -28,9 +28,11 @@ function detail(){
   const materialLinks=item.materialIds.map(x=>link('materials',x,root)).join('、');
   const source=partUsers(id).map(t=>t.detailData.sources[item.source]).find(Boolean);
   const citation=source?`<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.label)}</a>`:'来源待补';
-  const makerLinks=item.makerIds.length?item.makerIds.map(x=>link('makers',x,root)).join('、'):'徒手（复原示意）';
-  sections+=`<section><h2>零件配方</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>材料</th><th>工艺</th><th>制作工具</th></tr></thead><tbody><tr><td>${materialLinks}</td><td>${esc(item.process)}</td><td>${makerLinks}</td></tr></tbody></table></div><p class="notice">${esc(item.provenance)}；这是一种教学复原，不代表唯一的历史做法。参考：${citation}</p></section>`;
-  sections+=`<section><h2>用于</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>工具</th><th>用途</th></tr></thead><tbody>${rows(partUsers(id),t=>`<tr><td>${link('tools',t.id,root)}</td><td>本模型的组成零件</td></tr>`)}</tbody></table></div></section>`;
+  const makerLinks=item.makerIds.length?item.makerIds.map(x=>link('makers',x,root)).join('、'):(item.childPartIds?.length?'参见子组件': '未单独列出');
+  sections+=`<section><h2>零件配方</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>材料</th><th>工艺</th><th>制作工具</th></tr></thead><tbody><tr><td>${materialLinks}</td><td>${esc(item.process)}</td><td>${makerLinks}</td></tr></tbody></table></div><p class="notice">${esc(item.provenance)}；这是教学示意，不代表唯一做法或某款产品的完整工艺。参考：${citation}</p></section>`;
+  sections+=item.childPartIds?.length?`<section><h2>包含的子组件</h2><p>${item.childPartIds.map(x=>link('parts',x,root)+' × '+get('parts',x).quantity).join('、')}</p></section>`:'';
+  const usage=parentParts(id).map(p=>`<tr><td>${link('parts',p.id,root)}</td><td>直接组成零件</td></tr>`).concat(partUsers(id).map(t=>`<tr><td>${link('tools',t.id,root)}</td><td>本模型中使用</td></tr>`));
+  sections+=`<section><h2>用于</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>组件或工具</th><th>用途</th></tr></thead><tbody>${usage.join('')||'<tr><td colspan="2">暂无</td></tr>'}</tbody></table></div></section>`;
  }
  if(kind==='materials'){
   const users=materialUsers(id);sections+=`<section><h2>来源</h2><p>${esc(item.origin)} ${item.originSource?`<a href="${esc(item.originSource)}" target="_blank" rel="noopener noreferrer">参考资料</a>`:''}</p></section>`;
@@ -38,7 +40,7 @@ function detail(){
   sections+=`<section><h2>用于</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>零件或工具</th><th>用途</th></tr></thead><tbody>${useRows.length?useRows.join(''):'<tr><td colspan="2" class="muted">当前没有关联条目。</td></tr>'}</tbody></table></div></section>`;
  }
  if(kind==='makers'){
-  sections+=`<section><h2>做出什么</h2><p>${esc(item.output)}</p><p class="photo-credit">复原示意 · <a href="${esc(item.source)}" target="_blank" rel="noopener noreferrer">参考资料</a></p></section>`;
+  sections+=`<section><h2>做出什么</h2><p>${esc(item.output)}</p><p class="photo-credit">原理示意 · <a href="${esc(item.source)}" target="_blank" rel="noopener noreferrer">参考资料</a></p></section>`;
   sections+=`<section><h2>用于</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>零件</th><th>用途</th></tr></thead><tbody>${rows(makerUsers(id),p=>`<tr><td>${link('parts',p.id,root)}</td><td>制作或修整该零件</td></tr>`)}</tbody></table></div></section>`;
  }
  container.innerHTML=crumb([{name:'首页',href:root},{name:title,href:root+kind+'/'},{name:item.name}])+`<div class="entity-layout"><article class="entity-main"><p class="eyebrow">${esc(title)} / FIELD GUIDE</p><h1>${esc(item.name)}</h1><p>${esc(description)}</p>${sections}</article><aside class="info-box"><h2>${esc(item.name)}</h2><div class="info-art">${art}</div><dl><dt>类型</dt><dd>${esc(title)}</dd><dt>时代</dt><dd>${esc(item.era||'复原示意')}</dd></dl>${kind==='materials'?photoCredit(item):'<p class="photo-credit">项目原创示意图，不代表实物比例。</p>'}</aside></div>`;

@@ -1,15 +1,19 @@
 import { tools as catalog, eras } from './catalog.js';
 import hand from './hand-drill.js';
+import electric from './electric-drill.js';
+import electricParts from './electric-parts.js';
 import makers from './makers.js';
+import electricMakers from './electric-makers.js';
 import parts from './parts.js';
 import materials from './materials.js';
+import electricMaterials from './electric-materials.js';
 
-const details = { 'hand-drill': hand };
+const details = { 'hand-drill': hand, 'electric-drill': electric };
 const collections = {
   tools: catalog.map(tool => ({...tool, detailData: details[tool.id] || null})),
-  parts,
-  materials,
-  makers
+  parts: [...parts, ...electricParts],
+  materials: [...materials, ...electricMaterials],
+  makers: [...makers, ...electricMakers]
 };
 const safeId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function validateGraph(data) {
@@ -44,6 +48,22 @@ export function validateGraph(data) {
     if (!part.materialIds.length || !Number.isInteger(part.quantity) || part.quantity<1) throw new Error(`${part.id}: invalid materials or quantity`);
     for (const id of part.materialIds) requireId('materials',id,part.id);
     for (const id of part.makerIds) requireId('makers',id,part.id);
+    if (part.childPartIds !== undefined && !Array.isArray(part.childPartIds)) throw new Error(`${part.id}: invalid child references`);
+    for (const id of part.childPartIds || []) requireId('parts',id,part.id);
+  }
+  const visiting = new Set(), done = new Set();
+  function visit(id) {
+    if (visiting.has(id)) throw new Error(`Part cycle: ${id}`);
+    if (done.has(id)) return;
+    visiting.add(id);
+    for (const child of maps.parts.get(id).childPartIds || []) visit(child);
+    visiting.delete(id); done.add(id);
+  }
+  for (const part of data.parts) visit(part.id);
+  for (const tool of data.tools) if (tool.detailData) {
+    const seen=new Set();
+    function checkSource(id) { if(seen.has(id)) return;seen.add(id);const part=maps.parts.get(id);if(!tool.detailData.sources[part.source])throw new Error(`${tool.id}: missing part source ${part.source}`);for(const child of part.childPartIds||[])checkSource(child); }
+    tool.detailData.partIds.forEach(checkSource);
   }
   return maps;
 }
@@ -54,7 +74,22 @@ export function get(kind,id) {
   if (!result) throw new Error(`Missing ${kind} id ${id}`);
   return result;
 }
-export function partUsers(id) { get('parts',id); return graph.tools.filter(t => t.detailData?.partIds.includes(id)); }
+export function descendantParts(toolId) {
+  const tool=get('tools',toolId); if(!tool.detailData) throw new Error(`No details for ${toolId}`);
+  const seen=new Set();
+  function visit(id){if(seen.has(id))return;seen.add(id);for(const child of get('parts',id).childPartIds||[])visit(child)}
+  tool.detailData.partIds.forEach(visit); return [...seen].map(id=>get('parts',id));
+}
+export function parentParts(id) {get('parts',id);return graph.parts.filter(p=>(p.childPartIds||[]).includes(id));}
+export function partUsers(id) {get('parts',id);return graph.tools.filter(t=>t.detailData && descendantParts(t.id).some(p=>p.id===id));}
+export function metrics(toolId) {
+  const tool=get('tools',toolId), parts=descendantParts(toolId);
+  const leaves=parts.filter(p=>!(p.childPartIds||[]).length);
+  const materialIds=new Set(parts.flatMap(p=>p.materialIds));
+  const makerIds=new Set(parts.flatMap(p=>p.makerIds));
+  function depth(id){const p=get('parts',id);return Math.max(p.materialIds.length||p.makerIds.length?1:0,...(p.childPartIds||[]).map(child=>1+depth(child)))}
+  return {partTypes:leaves.length, majorTypes:tool.detailData.partIds.length, materialTypes:materialIds.size, makerTypes:makerIds.size, longestChain:Math.max(...tool.detailData.partIds.map(id=>1+depth(id)))};
+}
 export function materialUsers(id) {
   get('materials',id);
   return {parts:graph.parts.filter(p=>p.materialIds.includes(id)),optionalTools:graph.tools.filter(t=>t.detailData?.optionalMaterialIds.includes(id))};

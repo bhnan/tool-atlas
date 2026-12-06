@@ -1,37 +1,41 @@
 # 工具图谱 · 钻孔篇
 
-从手捻钻出发，探索工具、零件、材料、制作工具和演化关系。网站是静态页面；结构参考 Terraria Wiki 的分类与物品页，文字及 SVG 示意图由本项目编写，不使用该站的图片或正文。
+从手捻钻和有线电钻出发，探索工具、零件、材料、制作工具和演化关系。网站是静态页面；结构参考 Terraria Wiki 的分类与物品页，文字及 SVG 示意图由本项目编写，不使用该站的图片或正文。
 
 ## 本地预览
 
 在项目根目录运行 `python3 -m http.server 8733 --directory dist`，访问 `http://127.0.0.1:8733/`。主要页面：
 
 - `/`：分类首页
-- `/tools/`、`/tools/hand-drill/`：工具列表与手捻钻详情
+- `/tools/`、`/tools/hand-drill/`、`/tools/electric-drill/`：工具列表和两种工具详情
 - `/parts/`、`/parts/<id>/`：零件列表与详情
 - `/materials/`、`/materials/<id>/`：材料列表与详情
 - `/makers/`、`/makers/<id>/`：制作工具列表与详情
 - `/evolution/`：钻孔工具演化示意图
 
-使用支持 ES modules、import maps 和 WebGL 的现代浏览器。各页面是独立的静态 `index.html`，不需要后端或账号；不要直接以 `file://` 打开。照片在本地，手捻钻 3D 通过 jsDelivr 的 import map 加载 Three.js 0.170.0，故 3D 需要网络连接；CDN 不可用时，其余数据仍可阅读。
+使用支持 ES modules、import maps 和 WebGL 的现代浏览器。各页面是独立的静态 `index.html`，不需要后端或账号；不要直接以 `file://` 打开。照片在本地，两种工具的 3D 均通过 jsDelivr 的 import map 加载 Three.js 0.170.0，故 3D 需要网络连接；CDN 不可用时，其余数据仍可阅读。
 
 GitHub Pages 项目站运行在 `/tool-atlas/` 子路径下。要本地模拟，可在临时预览父目录创建 `tool-atlas` 文件夹并复制 `dist/` 的内容，从父目录启动静态服务器，再访问 `http://127.0.0.1:端口/tool-atlas/`。站内引用均为相对路径；外部文献、授权及 CDN 为外部链接。
 
 ## 数据与页面
 
 - `dist/data/catalog.js`：工具、时代、功能泳道、关系类型和来源；时代等宽，不是按年份比例绘制。
-- `dist/data/hand-drill.js`：手捻钻信息、零件 ID、可选材料 ID、步骤和史实依据。
-- `dist/data/parts.js`：零件及材料 ID、制作工具 ID、工艺和数量；`materials.js` 和 `makers.js` 分别定义材料和制作工具。
-- `dist/data/graph.js`：验证 ID 和来源，提供反向查询。各页“用于”根据正向引用计算；缺失或重复 ID 会报错，不会静默忽略。
-- `dist/models/hand-drill.js`、`dist/app.js`：交互 3D、标注、柔和阴影和工具详情。模型不对应特定出土整件，孔深为示意；手掌不计入零件。
+- `dist/data/hand-drill.js` 和 `electric-drill.js`：工具信息、零件 ID、可选材料、步骤和史实依据。
+- `dist/data/parts.js` 与 `electric-parts.js`：零件及材料、制作工具、子组件 ID、工艺和数量；材料和制作设备分别记录在数据文件。
+- `dist/data/graph.js`：验证 ID、来源和组件循环，提供递归反向查询与模型指标。各页“用于”根据正向引用计算；缺失或重复 ID 会报错，不会静默忽略。
+- `dist/models/`、`dist/app.js`、`dist/electric-app.js`：交互 3D、标注、柔和阴影和工具详情。模型不对应特定出土整件，孔深为示意；手掌不计入零件。
 - `dist/entity.js`、`dist/ui.js`：列表页、零件页、材料页和制作工具页的公共渲染与导航。
 - `dist/icons/encyclopedia.svg`、`dist/icons/drills.svg`：项目绘制的扁平示意图；`dist/images/` 中是本地照片。
 
-新增或修改数据后，运行 `npm run generate` 生成分类页和零件 / 材料 / 制作工具详情页，再运行 `npm test` 检查静态页面、相对路径和引用完整性。生成器与测试使用 Node.js 内置功能，不需要安装第三方依赖。工具详情和三维模型需要单独实现；本轮未制作电钻详情。
+新增或修改数据后，运行 `npm run generate` 生成分类页和零件 / 材料 / 制作工具详情页，再运行 `npm test` 检查静态页面、相对路径和引用完整性。生成器与测试使用 Node.js 内置功能，不需要安装第三方依赖。工具详情和三维模型需要单独实现。
 
 ## 证据边界
 
 工具与部件的结构和配方有明确“复原示意”标记；不能把教学模型直接当作出土器物或安全制作手册。演化图实线用于有直接来源的关系，虚线是功能或结构关联的推测。本版七条关系均未核实到直接来源，因而均为虚线；工具本身的来源不等于关系来源。
+
+## 新老模型比较口径
+
+数值只反映本图已录入的必选模型，不是产品完整零件表或真实制造复杂度。递归展开已建模的组合件后只计末级条目类型，未展开的线缆插头、轴承及开关仍是简化组件而非单件；重复标准件按类型计并注明数量；材料及制作工具按 ID 去重，可选材料不计。最长制作链统计工具到材料或制作工具终点的关联步数；两边步数相同则不显示。电钻速度和 4:1 减速比是动画假设；钻头是演示道具，不计数。模型不是安全操作或维修手册。
 
 ## 图片署名和授权
 
@@ -43,7 +47,13 @@ GitHub Pages 项目站运行在 `/tool-atlas/` 子路径下。要本地模拟，
 | `wood.jpg` | 佚名；耶鲁大学美术馆 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [Wooden Stick with Inscription](https://commons.wikimedia.org/wiki/File:Wooden_Stick_with_Inscription_-_YDEA_-_51811.jpg) |
 | `fiber.jpg` | Aamiri77 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Flax fibers.JPG](https://commons.wikimedia.org/wiki/File:Flax_fibers.JPG) |
 | `birch.jpg` | WiseMan42 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [Birch bark from Denmark.jpg](https://commons.wikimedia.org/wiki/File:Birch_bark_from_Denmark.jpg) |
+| `copper.jpg` | Raimond Spekking | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Copper coil](https://commons.wikimedia.org/wiki/File:ProfiCook_PC-EKI_1016_-_copper_coil-2587(crop).jpg) |
+| `silicon-steel.jpg` | MikeRun | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Core of thin sheets of soft iron](https://commons.wikimedia.org/wiki/File:Core-of-thin-sheets-of-soft-iron.jpg)；薄钢片示意，硅含量未确认 |
+| `engineering-plastic.jpg` | Gmhofmann | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Polyamid granulate](https://commons.wikimedia.org/wiki/File:Polyamid-Granulat_4.10.jpg) |
+| `graphite.jpg` | Karelj | [公有领域](https://commons.wikimedia.org/wiki/File:Grafit_1.jpg) | [Graphite](https://commons.wikimedia.org/wiki/File:Grafit_1.jpg) |
+| `steel.jpg` | Alister 77 | [公有领域](https://commons.wikimedia.org/wiki/File:Assorted_bar_stock.jpg) | [Assorted bar stock](https://commons.wikimedia.org/wiki/File:Assorted_bar_stock.jpg)；混合金属棒材 |
+| `pvc-insulation.jpg` | Hafiz n | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [3 core cable](https://commons.wikimedia.org/wiki/File:3.core.cable.JPG) |
 
-`flint.jpg`、`fiber.jpg` 和 `birch.jpg` 是缩小后的版本；`wood.jpg` 使用来源提供的原尺寸。照片和图标的页面显示可能裁切。Three.js 通过 CDN 加载，见手捻钻页面 import map。
+`flint.jpg`、`fiber.jpg` 和 `birch.jpg` 是缩小后的版本；`wood.jpg` 使用来源提供的原尺寸。照片和图标的页面显示可能裁切。Three.js 通过 CDN 加载，见两种工具详情页 import map。
 
 `.github/workflows/pages.yml` 将 `dist/` 发布到 GitHub Pages。发布应先完成数据校验、浏览器检查及审阅；本轮等待审阅后再推送。
