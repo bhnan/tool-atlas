@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { createSelectionController } from './selection.js';
 
 // All positions are teaching illustrations rather than measurements of an artefact.
-export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () => {}, onMarkers = () => {} }) {
+export function mountModel({ viewport, onSelect, onDepth, onHover = () => {}, onAssemblyState = () => {}, onMarkers = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -35,15 +36,14 @@ export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () =
 
   const mat = color => new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
   const materials = { shaft: mat(0xa87649), tip: mat(0x68746b), binding: mat(0xc3a46e) };
-  const highlight = mat(0xe6c16c);
   const bark = mat(0x563820);
   const drill = new THREE.Group();
   scene.add(drill);
-  const clickable = [];
+  const clickable = [], visual = [];
   const part = (mesh, id, parent) => {
     mesh.userData.part = id;
     parent.add(mesh);
-    clickable.push(mesh);
+    clickable.push(mesh); visual.push(mesh);
     return mesh;
   };
 
@@ -58,7 +58,7 @@ export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () =
   }
   const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.055, 3.5, 0.012), bark);
   stripe.position.set(0, 0.8, 0.113);
-  shaft.add(stripe);
+  stripe.userData.part = 'shaft'; visual.push(stripe); shaft.add(stripe);
 
   // The thin tang is visibly inside the slot before the tip is withdrawn.
   const tip = new THREE.Group();
@@ -119,12 +119,8 @@ export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () =
 
   let depth = 0, expanded = false, strokes = 0, direction = 0, travel = 0;
   let tipSeparation = 0, bindingSeparation = 0, palmOffset = 0;
-  function select(id) {
-    shaftBody.material = id === 'shaft' ? highlight : materials.shaft;
-    shaft.children.filter(x => x.userData.part === 'shaft').forEach(x => { x.material = id === 'shaft' ? highlight : materials.shaft; });
-    tip.children.forEach(x => { x.material = id === 'tip' ? highlight : materials.tip; });
-    loops.forEach(x => { x.material = id === 'binding' ? highlight : materials.binding; });
-  }
+  const selection = createSelectionController({meshes:visual,camera,controls:orbit});
+  function select(id) { selection.select(id); }
   function updateDepth() {
     onDepth(depth, Math.floor(strokes / 2));
     hole.visible = depth > 0;
@@ -133,15 +129,21 @@ export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () =
   updateDepth();
   const ray = new THREE.Raycaster();
   const mouse = new THREE.Vector2();
-  let down;
-  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
-  renderer.domElement.addEventListener('pointerup', e => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  let down = null, hovered = null;
+  function hitPart(e) {
     const r = renderer.domElement.getBoundingClientRect();
-    mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
-    ray.setFromCamera(mouse, camera);
-    const hit = ray.intersectObjects(clickable)[0];
-    if (hit) onSelect(hit.object.userData.part);
+    mouse.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);
+    ray.setFromCamera(mouse,camera);
+    return ray.intersectObjects(clickable,false)[0]?.object.userData.part || null;
+  }
+  function setHover(id) { if(id===hovered)return;hovered=id;onHover(id); }
+  renderer.domElement.addEventListener('pointerdown', e => { down=[e.clientX,e.clientY];setHover(null); });
+  renderer.domElement.addEventListener('pointermove', e => {if(e.pointerType!=='mouse'||down)return;setHover(hitPart(e));});
+  renderer.domElement.addEventListener('pointerleave', () => {down=null;setHover(null);});
+  renderer.domElement.addEventListener('pointercancel', () => {down=null;setHover(null);});
+  renderer.domElement.addEventListener('pointerup', e => {
+    if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1])>5;down=null;
+    if(!moved)onSelect(hitPart(e));
   });
   const resize = () => {
     const w = viewport.clientWidth, h = viewport.clientHeight;
@@ -177,6 +179,7 @@ export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () =
     });
     drill.position.y += (((expanded || tipSeparation || bindingSeparation) ? 0.95 : -depth * 0.1) - drill.position.y) * (1 - Math.exp(-7 * dt));
     palms.forEach(({ hand, side }) => { hand.position.y = 1.65 + drill.position.y; hand.position.z = side * (0.03 + palmOffset); });
+    selection.update(now);
     orbit.update();
     renderer.render(scene, camera);
     const project = (object, local) => {
@@ -189,8 +192,9 @@ export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () =
   requestAnimationFrame(animate);
   return {
     select,
+    hover(id) { selection.hover(id); },
     explode(value) { expanded = value; },
-    resetView() { resetCamera(); orbit.target.set(0, 0.35, 0); orbit.update(); },
+    resetView() { selection.returnTo(new THREE.Vector3(4.9,3.1,9.5),new THREE.Vector3(0,0.35,0)); },
     rub(dx) {
       if (expanded || tipSeparation > 0 || bindingSeparation > 0) return false;
       drill.rotation.y += dx * 0.035;

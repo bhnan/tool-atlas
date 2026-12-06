@@ -45,3 +45,8 @@ h1,h2,h3,h4{color:var(--ink);font-family:var(--serif);letter-spacing:0}p{line-he
 #tool-recipe td:first-child{min-width:90px;white-space:nowrap}
 @media(max-width:800px){.rotation-indicator{top:52px;left:22px;gap:4px}.rotation-indicator span{font-size:22px}.rotation-indicator small{font-size:10px}}
 #tool-recipe td:first-child a{white-space:nowrap}
+
+/* Subcomponents remain individually selectable without changing the model count. */
+.part-list button.subpart{padding-left:34px;border-left:2px solid var(--line);font-size:13px}
+.part-list button.subpart b{font-size:13px;font-weight:500}
+.part-list button.subpart>span:last-child{font:10px var(--mono);color:var(--tertiary)}
