@@ -9,7 +9,7 @@ export function mountModel({viewport,onSelect=()=>{},onMarkers=()=>{}}){
  const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(35,1,.1,100);
  const resetView=()=>{camera.position.set(3,3,14);controls.target.set(0,.2,0);controls.update()};
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.minDistance=5;controls.maxDistance=18;resetView();
- scene.add(new THREE.HemisphereLight(0xffffff,0x98ae9d,2));
+ const hemi=new THREE.HemisphereLight(0xffffff,0x98ae9d,2);scene.add(hemi);
  const light=new THREE.DirectionalLight(0xfff5db,2.4);light.position.set(4,8,7);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.camera.left=-7;light.shadow.camera.right=7;light.shadow.camera.top=7;light.shadow.camera.bottom=-7;scene.add(light);
  const material=(color,opts={})=>new THREE.MeshStandardMaterial({color,roughness:.72,...opts});
  const mats={shell:material(0x4d806b),motor:material(0x9baba1),copper:material(0xb87546),steel:material(0x84918b,{metalness:.45}),dark:material(0x46514b),plastic:material(0x344f46),gold:material(0xd0a55c),highlight:material(0xf0c46b)};
@@ -54,6 +54,8 @@ export function mountModel({viewport,onSelect=()=>{},onMarkers=()=>{}}){
  const cordMarker=new THREE.Object3D();cordMarker.position.set(-2.8,-2.42,.1);world.add(cordMarker);markers['power-cord']=cordMarker;
  for(let i=0;i<6;i++)cylinder('housing-screw',.045,.045,.11,mats.gold,-2.3+(i%3)*1.35,i<3?.48:-.27,.33);
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:.16}));ground.rotation.x=-Math.PI/2;ground.position.y=-2.6;ground.receiveShadow=true;scene.add(ground);
+ function applyTheme(){const dark=document.documentElement.dataset.theme==='dark';hemi.intensity=dark?2.5:2;light.intensity=dark?3:2.4;ground.material.opacity=dark?.38:.16}
+ applyTheme();window.addEventListener('atlas-theme-change',applyTheme);
  let expanded=false,opening=0,speed=0,grip=0,selected=null,last=performance.now();
  function select(id){selected=id;for(const mesh of selectable)mesh.material=mesh.userData.part===id?mats.highlight:mesh.userData.original}
  function setGrip(value){grip=Math.max(0,Math.min(1,value));key.rotation.y=grip*Math.PI*2;for(const jaw of jaws){const r=.22-.13*grip;const a=jaw.userData.angle;jaw.position.y=Math.cos(a)*r;jaw.position.z=Math.sin(a)*r;jaw.rotation.x=a}}

@@ -8,7 +8,8 @@ const container=document.getElementById('content');
 const card=(entity,type)=>{
  const name=entity.name||entity.title, artwork=type==='materials'?`<img src="${esc(root+entity.img)}" alt="${esc(name)}照片">`:type==='tools'?`<svg class="catalog-icon" aria-hidden="true"><use href="${esc(root)}icons/drills.svg#${esc(entity.icon)}"></use></svg>`:icon(entity.icon||({parts:'part',makers:'maker'}[type]),root);
  const summary=entity.desc||entity.note||entity.process||'', label=type==='tools'?(entity.status==='已完成'?'可探索':entity.status==='下一个'?'制作中 · 下一个':'制作中'):(entity.era||'复原示意');
- const inner=`<span class="card-art">${artwork}</span><span><strong>${esc(name)}</strong><small>${esc(label)}</small><p>${esc(summary)}</p></span>`;
+ const meta=type==='tools'?[entity.era,label,entity.detailData?`本模型 ${entity.detailData.partIds.length} 类主要组件`:null].filter(Boolean).join(' · '):label;
+ const inner=`<span class="card-art">${artwork}</span><span class="row-content"><strong>${esc(name)}</strong><small>${esc(meta)}</small><p>${esc(summary)}</p><span class="kind-tag kind-${esc(type)}">${esc(names[type])}</span></span>${type==='tools'&&entity.status!=='已完成'?'': '<span class="row-arrow" aria-hidden="true">↗</span>'}`;
  if(type==='tools'&&entity.status!=='已完成')return `<div class="entity-card planned" aria-label="${esc(name)}，${esc(label)}">${inner}</div>`;
  return `<a class="entity-card" href="${esc(path(type,entity.id,root))}">${inner}</a>`;
 };

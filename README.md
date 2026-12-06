@@ -13,7 +13,7 @@
 - `/makers/`、`/makers/<id>/`：制作工具列表与详情
 - `/evolution/`：钻孔工具演化示意图
 
-使用支持 ES modules、import maps 和 WebGL 的现代浏览器。各页面是独立的静态 `index.html`，不需要后端或账号；不要直接以 `file://` 打开。照片在本地，两种工具的 3D 均通过 jsDelivr 的 import map 加载 Three.js 0.170.0，故 3D 需要网络连接；CDN 不可用时，其余数据仍可阅读。
+使用支持 ES modules、import maps 和 WebGL 的现代浏览器。各页面是独立的静态 `index.html`，不需要后端或账号；不要直接以 `file://` 打开。照片在本地，两种工具的 3D 均通过 jsDelivr 的 import map 加载 Three.js 0.170.0，故 3D 需要网络连接；CDN 不可用时，其余数据仍可阅读。界面字体 IBM Plex Mono 和 Noto Serif SC 从 Google Fonts 加载；不可用时使用本机等宽和中文衬线字体。
 
 GitHub Pages 项目站运行在 `/tool-atlas/` 子路径下。要本地模拟，可在临时预览父目录创建 `tool-atlas` 文件夹并复制 `dist/` 的内容，从父目录启动静态服务器，再访问 `http://127.0.0.1:端口/tool-atlas/`。站内引用均为相对路径；外部文献、授权及 CDN 为外部链接。
 
@@ -25,6 +25,7 @@ GitHub Pages 项目站运行在 `/tool-atlas/` 子路径下。要本地模拟，
 - `dist/data/graph.js`：验证 ID、来源和组件循环，提供递归反向查询与模型指标。各页“用于”根据正向引用计算；缺失或重复 ID 会报错，不会静默忽略。
 - `dist/models/`、`dist/app.js`、`dist/electric-app.js`：交互 3D、标注、柔和阴影和工具详情。模型不对应特定出土整件，孔深为示意；手掌不计入零件。
 - `dist/entity.js`、`dist/ui.js`：列表页、零件页、材料页和制作工具页的公共渲染与导航。
+- `dist/theme.css`、`dist/theme.js`：亮暗主题和响应式外壳；首次跟随系统，手动选择后在浏览器 localStorage 保存，3D 场景灯光会随主题变化。
 - `dist/icons/encyclopedia.svg`、`dist/icons/drills.svg`：项目绘制的扁平示意图；`dist/images/` 中是本地照片。
 
 新增或修改数据后，运行 `npm run generate` 生成分类页和零件 / 材料 / 制作工具详情页，再运行 `npm test` 检查静态页面、相对路径和引用完整性。生成器与测试使用 Node.js 内置功能，不需要安装第三方依赖。工具详情和三维模型需要单独实现。

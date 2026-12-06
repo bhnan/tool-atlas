@@ -21,7 +21,8 @@ export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () =
   orbit.minDistance = 4;
   orbit.maxDistance = 14;
   orbit.update();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x809783, 2));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x809783, 2);
+  scene.add(hemi);
   const light = new THREE.DirectionalLight(0xfff7e4, 2.3);
   light.position.set(4, 8, 6);
   light.castShadow = true;
@@ -107,6 +108,13 @@ export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () =
   ground.position.y = -3;
   ground.receiveShadow = true;
   scene.add(ground);
+  function applyTheme() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    hemi.intensity = dark ? 2.5 : 2;
+    light.intensity = dark ? 2.8 : 2.3;
+    ground.material.color.set(dark ? 0x424b46 : 0x97aa98);
+  }
+  applyTheme(); window.addEventListener('atlas-theme-change', applyTheme);
   scene.traverse(object => { if (object.isMesh && object !== ground) object.castShadow = true; });
 
   let depth = 0, expanded = false, strokes = 0, direction = 0, travel = 0;
