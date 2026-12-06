@@ -54,3 +54,11 @@ test('cycles and missing nested references fail',()=>{
  const cycle=structuredClone(graph);cycle.parts.find(p=>p.id==='armature-core').childPartIds=['armature'];assert.throws(()=>validateGraph(cycle),/cycle/);
  const source=structuredClone(graph);source.parts.find(p=>p.id==='armature-core').source='not-real';assert.throws(()=>validateGraph(source),/missing part source/);
 });
+
+test('electric part descriptions explain function and motor links use the official domain',()=>{
+ const electric=descendantParts('electric-drill');
+ assert.equal(electric.length,22);
+ for(const p of electric){assert(p.desc.length>15,p.id);assert(!p.desc.includes('是本电钻教学模型的组成部分'),p.id)}
+ assert(graph.tools.find(t=>t.id==='electric-drill').detailData.sources.motor.url.startsWith('https://www.energy.gov/'));
+ assert(get('makers','coil-winder').source.startsWith('https://www.energy.gov/'));
+});

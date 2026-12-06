@@ -82,7 +82,7 @@ export default {
     },
     "motor": {
       "label": "美国能源部：电动机的转子与定子",
-      "url": "https://stage.energy.gov/cmei/vehicles/electric-motors-research-and-development"
+      "url": "https://www.energy.gov/cmei/vehicles/research-and-development-advanced-motors-and-electric-drives"
     },
     "plastic": {
       "label": "BASF：注塑与工程塑料",

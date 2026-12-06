@@ -16,7 +16,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "plastic",
     "quantity": 1,
-    "desc": "左半外壳是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "与右半外壳合拢包住电机和齿轮，并形成手枪式握把；壳内筋位固定电机、齿轮及开关，壳上格栅供冷却空气进出。"
   },
   {
     "id": "housing-right",
@@ -35,7 +35,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "plastic",
     "quantity": 1,
-    "desc": "右半外壳是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "与左半外壳合拢包住电机和齿轮，并形成手枪式握把；壳内筋位固定电机、齿轮及开关，壳上格栅供冷却空气进出。"
   },
   {
     "id": "armature",
@@ -57,7 +57,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "motor",
     "quantity": 1,
-    "desc": "电枢组件是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "电机中旋转的组件：电流经换向器流过绕组，绕组在定子磁场中受力，带动电枢高速转动；轴上一端带风扇，另一端的小齿轮驱动减速齿轮。"
   },
   {
     "id": "field-coil",
@@ -78,7 +78,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "laminations",
     "quantity": 1,
-    "desc": "定子磁场线圈是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "固定在外壳中的线圈，通电后产生磁场。通用电机的磁场线圈与电枢串联，可由交流电或直流电驱动。"
   },
   {
     "id": "carbon-brush",
@@ -97,7 +97,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "carbon",
     "quantity": 2,
-    "desc": "碳刷是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "由弹簧压在换向器上的含石墨碳刷，将电流从固定导线送入旋转电枢；碳刷会逐渐磨损，需要定期检查更换。"
   },
   {
     "id": "brush-holder",
@@ -117,7 +117,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "motor",
     "quantity": 2,
-    "desc": "刷架是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "固定并引导碳刷，利用弹簧使其压紧换向器，同时让碳刷与外壳保持绝缘。"
   },
   {
     "id": "cooling-fan",
@@ -136,7 +136,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "plastic",
     "quantity": 1,
-    "desc": "冷却风扇是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "装在电枢轴上并随轴转动，经外壳格栅引入空气，让气流经过电机带走热量。"
   },
   {
     "id": "trigger-switch",
@@ -156,7 +156,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "motor",
     "quantity": 1,
-    "desc": "扳机调速开关是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "扣下扳机接通电源；扣得越深，调速电路通常向电机提供越多有效电能，使电机转速提高。"
   },
   {
     "id": "gear-stage-one",
@@ -176,7 +176,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "gears",
     "quantity": 1,
-    "desc": "一级减速齿轮是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "电枢轴上的小齿轮驱动一级减速齿轮，第一次降低转速并增大输出扭矩。"
   },
   {
     "id": "gear-stage-two",
@@ -196,7 +196,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "gears",
     "quantity": 1,
-    "desc": "二级减速齿轮是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "第二级齿轮进一步降低转速并放大扭矩，然后将转动传给主轴；具体转速和齿比依产品设计而异。"
   },
   {
     "id": "spindle",
@@ -216,7 +216,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "gears",
     "quantity": 1,
-    "desc": "主轴是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "承接减速齿轮的转动并传向前端，卡盘通常通过螺纹或锥面安装在主轴上。"
   },
   {
     "id": "bearing",
@@ -236,7 +236,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "gears",
     "quantity": 2,
-    "desc": "轴承是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "支撑电枢轴和主轴，让轴旋转更顺畅，并限制轴的晃动。"
   },
   {
     "id": "chuck",
@@ -257,7 +257,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "gears",
     "quantity": 1,
-    "desc": "三爪卡盘组件是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "三爪卡盘用来夹住钻头；转动齿圈时，三个卡爪沿斜向导孔同步伸出收拢或退回张开，使钻头居中。"
   },
   {
     "id": "chuck-key",
@@ -277,7 +277,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "gears",
     "quantity": 1,
-    "desc": "卡盘钥匙是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "头部的小伞齿轮插入卡盘侧孔后与齿圈啮合，转动钥匙即可转动齿圈，通常比徒手拧紧更有力。"
   },
   {
     "id": "power-cord",
@@ -295,7 +295,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "motor",
     "quantity": 1,
-    "desc": "电源线和插头是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "电源线和插头将市电送入电钻；铜芯导电，外层绝缘护套有助于防止人员接触带电导体。"
   },
   {
     "id": "housing-screw",
@@ -314,7 +314,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "gears",
     "quantity": 6,
-    "desc": "外壳螺丝是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "将两半外壳合拢固定；拆开机壳查看内部时，须先取下相应的外壳螺丝。"
   },
   {
     "id": "armature-core",
@@ -333,7 +333,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "laminations",
     "quantity": 1,
-    "desc": "电枢铁芯是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "许多薄硅钢片叠成铁芯，槽中嵌入绕组。采用互相绝缘的叠片而非整块铁，可减少铁芯中的涡流损耗与发热。"
   },
   {
     "id": "armature-winding",
@@ -352,7 +352,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "motor",
     "quantity": 1,
-    "desc": "电枢绕组是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "嵌在铁芯槽中的漆包铜线，线头连接换向器铜片；通电后在磁场中受力，产生使电枢转动的转矩。"
   },
   {
     "id": "commutator",
@@ -372,7 +372,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "motor",
     "quantity": 1,
-    "desc": "换向器是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "电枢轴上一圈相互绝缘的铜片；转动时碳刷依次接触不同铜片，切换绕组电流方向，使电枢持续朝同一方向转动。"
   },
   {
     "id": "chuck-body",
@@ -392,7 +392,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "gears",
     "quantity": 1,
-    "desc": "卡盘体是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "卡盘的主体，内部有三条斜向导孔，三个卡爪分别沿导孔滑动。"
   },
   {
     "id": "chuck-jaw",
@@ -412,7 +412,7 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "gears",
     "quantity": 3,
-    "desc": "卡盘爪是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "卡爪背面带螺纹，与齿圈内部的螺母啮合；齿圈转动时，三个卡爪同步前进收拢或后退张开。"
   },
   {
     "id": "chuck-ring",
@@ -432,6 +432,6 @@ export default [
     "provenance": "工业原理 / 示意",
     "source": "gears",
     "quantity": 1,
-    "desc": "卡盘齿圈是本电钻教学模型的组成部分，实际产品结构可能不同。"
+    "desc": "套在卡盘体外的齿圈，外缘有伞齿，内部带螺母；钥匙驱动齿圈转动，进而带动三爪。"
   }
 ];
