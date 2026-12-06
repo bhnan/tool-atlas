@@ -3,10 +3,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 // All positions are teaching illustrations rather than measurements of an artefact.
-export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () => {} }) {
+export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () => {}, onMarkers = () => {} }) {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   viewport.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -22,6 +24,12 @@ export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () =
   scene.add(new THREE.HemisphereLight(0xffffff, 0x809783, 2));
   const light = new THREE.DirectionalLight(0xfff7e4, 2.3);
   light.position.set(4, 8, 6);
+  light.castShadow = true;
+  light.shadow.mapSize.set(512, 512);
+  light.shadow.camera.left = -5; light.shadow.camera.right = 5;
+  light.shadow.camera.top = 6; light.shadow.camera.bottom = -5;
+  light.shadow.camera.near = 0.5; light.shadow.camera.far = 25;
+  light.shadow.normalBias = 0.025;
   scene.add(light);
 
   const mat = color => new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
@@ -97,7 +105,9 @@ export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () =
   scene.add(hole);
   const ground = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, 0.12, 48), mat(0x97aa98));
   ground.position.y = -3;
+  ground.receiveShadow = true;
   scene.add(ground);
+  scene.traverse(object => { if (object.isMesh && object !== ground) object.castShadow = true; });
 
   let depth = 0, expanded = false, strokes = 0, direction = 0, travel = 0;
   let tipSeparation = 0, bindingSeparation = 0, palmOffset = 0;
@@ -161,6 +171,11 @@ export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () =
     palms.forEach(({ hand, side }) => { hand.position.y = 1.65 + drill.position.y; hand.position.z = side * (0.03 + palmOffset); });
     orbit.update();
     renderer.render(scene, camera);
+    const project = (object, local) => {
+      const point = object.localToWorld(local.clone()).project(camera);
+      return { x:(point.x + 1) * viewport.clientWidth / 2, y:(1 - point.y) * viewport.clientHeight / 2 };
+    };
+    onMarkers({shaft:project(shaft,new THREE.Vector3(0,0.9,0)),binding:project(loops[3],new THREE.Vector3()),tip:project(tip,new THREE.Vector3(0,-1.7,0))},viewport.clientWidth,viewport.clientHeight);
     requestAnimationFrame(animate);
   }
   requestAnimationFrame(animate);

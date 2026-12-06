@@ -1,4 +1,9 @@
-import { eras, tools } from './data/catalog.js';
+import { graph } from './data/graph.js';
+import { top, footer } from './ui.js';
+const {eras,tools}=graph;
+const root=document.body.dataset.root || '';
+document.getElementById('site-header').innerHTML=top(root,'evolution');
+document.getElementById('site-footer').innerHTML=footer();
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.getElementById('catalog-count').textContent = `${new Set(tools.map(t => t.lane)).size} 条功能泳道 · ${tools.length} 种工具`;
 const erasEl = document.getElementById('eras');
@@ -29,9 +34,9 @@ for (const tool of tools) {
   card.id = tool.id;
   card.style.left = `${x}px`;
   card.style.top = `${y}px`;
-  if (tool.status === '已完成') card.href = tool.detail;
+  if (tool.status === '已完成') card.href = root + tool.detail;
   else card.setAttribute('aria-label', `${tool.name}，${tool.era}，制作中${tool.status === '下一个' ? '，下一个' : ''}`);
-  card.innerHTML = `<div class="card-top"><svg class="tool-icon" aria-hidden="true"><use href="icons/drills.svg#${escapeHTML(tool.icon)}"></use></svg><span class="state">${tool.status === '已完成' ? '可探索' : '制作中'}</span></div><b>${escapeHTML(tool.name)}</b><div class="card-bottom"><span>${escapeHTML(tool.era)}</span>${tool.status === '下一个' ? '<span class="next-label">下一个</span>' : ''}</div>`;
+  card.innerHTML = `<div class="card-top"><svg class="tool-icon" aria-hidden="true"><use href="${escapeHTML(root)}icons/drills.svg#${escapeHTML(tool.icon)}"></use></svg><span class="state">${tool.status === '已完成' ? '可探索' : '制作中'}</span></div><b>${escapeHTML(tool.name)}</b><div class="card-bottom"><span>${escapeHTML(tool.era)}</span>${tool.status === '下一个' ? '<span class="next-label">下一个</span>' : ''}</div>`;
   board.appendChild(card);
 }
 for (const tool of tools) {

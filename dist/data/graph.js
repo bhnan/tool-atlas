@@ -1,0 +1,66 @@
+import { tools as catalog, eras } from './catalog.js';
+import hand from './hand-drill.js';
+import makers from './makers.js';
+import parts from './parts.js';
+import materials from './materials.js';
+
+const details = { 'hand-drill': hand };
+const collections = {
+  tools: catalog.map(tool => ({...tool, detailData: details[tool.id] || null})),
+  parts,
+  materials,
+  makers
+};
+const safeId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+export function validateGraph(data) {
+  const maps = {};
+  for (const kind of ['tools','parts','materials','makers']) {
+    if (!Array.isArray(data[kind])) throw new Error(`Missing collection: ${kind}`);
+    maps[kind] = new Map();
+    for (const item of data[kind]) {
+      if (!safeId.test(item.id) || maps[kind].has(item.id)) throw new Error(`Invalid or duplicate ${kind} id: ${item.id}`);
+      maps[kind].set(item.id,item);
+    }
+  }
+  const requireId = (kind,id,context) => { if (!maps[kind].has(id)) throw new Error(`${context}: missing ${kind} id ${id}`); };
+  for (const tool of data.tools) {
+    if (!eras.includes(tool.era)) throw new Error(`${tool.id}: unknown era ${tool.era}`);
+    if (!['已完成','下一个','计划中'].includes(tool.status)) throw new Error(`${tool.id}: unknown status`);
+    if (tool.from) {
+      requireId('tools',tool.from,tool.id);
+      if (!['documented','inferred'].includes(tool.relationType)) throw new Error(`${tool.id}: missing relation type`);
+      if (tool.relationType==='documented' && (!tool.relationSource?.url || !tool.relationSource?.label)) throw new Error(`${tool.id}: missing relation source`);
+    }
+    if (tool.status === '已完成' && !tool.detailData) throw new Error(`${tool.id}: completed tool has no details`);
+    if (!tool.detailData) continue;
+    if (tool.detailData.id !== tool.id) throw new Error(`${tool.id}: detail id mismatch`);
+    if (!Array.isArray(tool.detailData.partIds) || !Array.isArray(tool.detailData.optionalMaterialIds)) throw new Error(`${tool.id}: missing reference arrays`);
+    for (const id of tool.detailData.partIds) { requireId('parts',id,tool.id); const part=maps.parts.get(id); if (!tool.detailData.sources[part.source]) throw new Error(`${tool.id}: missing part source ${part.source}`); }
+    for (const id of tool.detailData.optionalMaterialIds) requireId('materials',id,tool.id);
+    for (const e of tool.detailData.evidence) if (!tool.detailData.sources[e.source]) throw new Error(`${tool.id}: missing evidence ${e.source}`);
+  }
+  for (const part of data.parts) {
+    if (!Array.isArray(part.materialIds) || !Array.isArray(part.makerIds)) throw new Error(`${part.id}: missing references`);
+    if (!part.materialIds.length || !Number.isInteger(part.quantity) || part.quantity<1) throw new Error(`${part.id}: invalid materials or quantity`);
+    for (const id of part.materialIds) requireId('materials',id,part.id);
+    for (const id of part.makerIds) requireId('makers',id,part.id);
+  }
+  return maps;
+}
+const maps = validateGraph(collections);
+export const graph = {...collections, eras};
+export function get(kind,id) {
+  const result = maps[kind]?.get(id);
+  if (!result) throw new Error(`Missing ${kind} id ${id}`);
+  return result;
+}
+export function partUsers(id) { get('parts',id); return graph.tools.filter(t => t.detailData?.partIds.includes(id)); }
+export function materialUsers(id) {
+  get('materials',id);
+  return {parts:graph.parts.filter(p=>p.materialIds.includes(id)),optionalTools:graph.tools.filter(t=>t.detailData?.optionalMaterialIds.includes(id))};
+}
+export function makerUsers(id) { get('makers',id); return graph.parts.filter(p=>p.makerIds.includes(id)); }
+export function path(kind,id,root='') {
+  get(kind,id);
+  return `${root}${kind}/${id}/`;
+}

@@ -1,36 +1,41 @@
 # 工具图谱 · 钻孔篇
 
+从手捻钻出发，探索工具、零件、材料、制作工具和演化关系。网站是静态页面；结构参考 Terraria Wiki 的分类与物品页，文字及 SVG 示意图由本项目编写，不使用该站的图片或正文。
+
 ## 本地预览
 
-在项目根目录运行 `python3 -m http.server 8733 --directory dist`，然后用浏览器访问：
+在项目根目录运行 `python3 -m http.server 8733 --directory dist`，访问 `http://127.0.0.1:8733/`。主要页面：
 
-- 图鉴总图：`http://127.0.0.1:8733/`
-- 手捻钻：`http://127.0.0.1:8733/tools/hand-drill/`
-- 材料图鉴：`http://127.0.0.1:8733/materials/`
+- `/`：分类首页
+- `/tools/`、`/tools/hand-drill/`：工具列表与手捻钻详情
+- `/parts/`、`/parts/<id>/`：零件列表与详情
+- `/materials/`、`/materials/<id>/`：材料列表与详情
+- `/makers/`、`/makers/<id>/`：制作工具列表与详情
+- `/evolution/`：钻孔工具演化示意图
 
-站点是静态文件，每页有独立路径，不需要后端或账号。不要通过 `file://` 打开，因为页面使用 ES modules。图片在本地；手捻钻 3D 通过 jsDelivr import map 加载 Three.js 0.170.0，需要网络和支持 WebGL 的浏览器。部署时将 `dist/` 作为站点根目录，并保留目录中的 `index.html`；本次未部署。
+使用支持 ES modules、import maps 和 WebGL 的现代浏览器。各页面是独立的静态 `index.html`，不需要后端或账号；不要直接以 `file://` 打开。照片在本地，手捻钻 3D 通过 jsDelivr 的 import map 加载 Three.js 0.170.0，故 3D 需要网络连接；CDN 不可用时，其余数据仍可阅读。
 
-## 结构
+GitHub Pages 项目站运行在 `/tool-atlas/` 子路径下。要本地模拟，可在临时预览父目录创建 `tool-atlas` 文件夹并复制 `dist/` 的内容，从父目录启动静态服务器，再访问 `http://127.0.0.1:端口/tool-atlas/`。站内引用均为相对路径；外部文献、授权及 CDN 为外部链接。
 
-- `dist/data/catalog.js`：时代、泳道、工具、关联前项、状态、图标及来源。六个时代是等宽的整理分段，不是按年份的比例尺。
-- `dist/data/hand-drill.js`：手捻钻的材料、来源、步骤与部件数据。材料有 `usedIn`，用作材料图鉴的纯文本用途。
-- `dist/models/hand-drill.js`：手捻钻 3D 模型和交互；演示用手不计入零件数量。
-- `dist/index.html`、`dist/atlas.js`、`dist/atlas.css`：图鉴总图和材料页的公共样式。总图的 8 个节点中只有手捻钻可进入；其他均为规划状态。
-- `dist/materials/index.html`、`dist/materials.js`：从已完成工具的数据聚合材料并合并同 ID 材料的用途。材料卡没有详情入口，署名、授权和原图链接可查。
-- `dist/tools/hand-drill/index.html`、`dist/app.js`、`dist/style.css`：工具详情页、通用展示与交互。
-- `dist/icons/drills.svg`：本项目的概念示意图标；`dist/images/*.jpg`：本地 Wikimedia Commons 照片，版权和来源见材料数据及页面。
+## 数据与页面
+
+- `dist/data/catalog.js`：工具、时代、功能泳道、关系类型和来源；时代等宽，不是按年份比例绘制。
+- `dist/data/hand-drill.js`：手捻钻信息、零件 ID、可选材料 ID、步骤和史实依据。
+- `dist/data/parts.js`：零件及材料 ID、制作工具 ID、工艺和数量；`materials.js` 和 `makers.js` 分别定义材料和制作工具。
+- `dist/data/graph.js`：验证 ID 和来源，提供反向查询。各页“用于”根据正向引用计算；缺失或重复 ID 会报错，不会静默忽略。
+- `dist/models/hand-drill.js`、`dist/app.js`：交互 3D、标注、柔和阴影和工具详情。模型不对应特定出土整件，孔深为示意；手掌不计入零件。
+- `dist/entity.js`、`dist/ui.js`：列表页、零件页、材料页和制作工具页的公共渲染与导航。
+- `dist/icons/encyclopedia.svg`、`dist/icons/drills.svg`：项目绘制的扁平示意图；`dist/images/` 中是本地照片。
+
+新增或修改数据后，运行 `npm run generate` 生成分类页和零件 / 材料 / 制作工具详情页，再运行 `npm test` 检查静态页面、相对路径和引用完整性。生成器与测试使用 Node.js 内置功能，不需要安装第三方依赖。工具详情和三维模型需要单独实现；本轮未制作电钻详情。
 
 ## 证据边界
 
-实线只用于有直接来源的关系，虚线是功能或结构关联的推测；本版七条连线均为推测，不能当作已证明的直接祖先链。`relationSource` 记录直接关系依据，与工具条目来源分开；缺少直接依据时不得标为实线。台钻分支参考装在支架上的齿轮手钻馆藏，只说明结构关联。早期工具的时代及构造也需以各自来源和研究条件为准。详情页模型与孔深为教学示意，不对应特定出土整件，也不是物理仿真。
-
-## 后续扩展
-
-当前只有钻孔一条泳道。新增工具前先补充来源和数据；已完成工具提供独立详情目录，以及对应数据与 3D 模型。现有 3D 控制是针对钻孔的模板，不应假定直接适用于其他功能的所有工具。电钻本轮未开工。
+工具与部件的结构和配方有明确“复原示意”标记；不能把教学模型直接当作出土器物或安全制作手册。演化图实线用于有直接来源的关系，虚线是功能或结构关联的推测。本版七条关系均未核实到直接来源，因而均为虚线；工具本身的来源不等于关系来源。
 
 ## 图片署名和授权
 
-所有照片均存于 `dist/images/`；页面显示时可能裁切。图鉴来源和许可链接也直接列在对应卡片下。
+所有照片均存于 `dist/images/`；页面显示时可能裁切。来源和许可链接也列在对应材料详情页。
 
 | 文件 | 作者或来源 | 授权 | 原图 |
 | --- | --- | --- | --- |
@@ -39,10 +44,6 @@
 | `fiber.jpg` | Aamiri77 | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Flax fibers.JPG](https://commons.wikimedia.org/wiki/File:Flax_fibers.JPG) |
 | `birch.jpg` | WiseMan42 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | [Birch bark from Denmark.jpg](https://commons.wikimedia.org/wiki/File:Birch_bark_from_Denmark.jpg) |
 
-`flint.jpg`、`fiber.jpg` 和 `birch.jpg` 是缩小后的版本；`wood.jpg` 使用来源提供的原尺寸。图标为本项目的示意图。Three.js 通过 jsDelivr CDN 加载，见 `dist/tools/hand-drill/index.html` 的 import map。
+`flint.jpg`、`fiber.jpg` 和 `birch.jpg` 是缩小后的版本；`wood.jpg` 使用来源提供的原尺寸。照片和图标的页面显示可能裁切。Three.js 通过 CDN 加载，见手捻钻页面 import map。
 
-预备的 `.github/workflows/pages.yml` 会将 `dist/` 部署到 GitHub Pages。仓库发布前还需完成历史及隐私扫描、人工审阅和 Pages 的源设置；准备工作流不代表已经发布。
-
-## 子路径验证
-
-GitHub Pages 项目站计划运行在 `/tool-atlas/` 子路径下。验证时可在临时预览父目录中创建 `tool-atlas` 文件夹并复制 `dist/` 内容，从父目录启动静态服务器，再访问 `http://127.0.0.1:端口/tool-atlas/`。站内页面和资源使用相对路径；外部文献、图片来源、授权及 Three.js CDN 使用外部链接。
+`.github/workflows/pages.yml` 将 `dist/` 发布到 GitHub Pages。发布应先完成数据校验、浏览器检查及审阅；本轮等待审阅后再推送。

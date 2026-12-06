@@ -1,0 +1,41 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import {graph,validateGraph,get,partUsers,materialUsers,makerUsers,path} from '../dist/data/graph.js';
+
+test('catalog and static pages have one source of truth',()=>{
+ assert.equal(graph.tools.length,8);assert.equal(graph.parts.length,3);assert.equal(graph.materials.length,4);assert.equal(graph.makers.length,3);
+ for(const kind of ['parts','materials','makers'])for(const item of graph[kind])assert(existsSync(`dist/${kind}/${item.id}/index.html`));
+ for(const tool of graph.tools.filter(t=>t.status==='已完成'))assert(existsSync(`dist/${tool.detail}index.html`));
+ assert.equal(path('materials','wood','../../'),'../../materials/wood/');
+});
+test('reverse uses derive from forward ID references',()=>{
+ assert.deepEqual(partUsers('shaft').map(x=>x.id),['hand-drill']);
+ assert.deepEqual(materialUsers('wood').parts.map(x=>x.id),['shaft']);
+ assert.deepEqual(materialUsers('birch').optionalTools.map(x=>x.id),['hand-drill']);
+ assert.deepEqual(makerUsers('stone-hammer').map(x=>x.id),['tip']);
+ assert.deepEqual(makerUsers('stone-flake').map(x=>x.id),['shaft']);
+});
+test('missing, duplicate and wrong-type references fail loudly',()=>{
+ for(const mutate of [
+  d=>d.parts[0].materialIds.push('not-a-material'),d=>d.parts[0].makerIds.push('not-a-maker'),
+  d=>d.tools[0].detailData.partIds.push('not-a-part'),d=>d.tools[0].detailData.optionalMaterialIds.push('not-a-material'),
+  d=>d.tools[1].from='not-a-tool',d=>d.parts.push({...d.parts[0]})
+ ]){const copy=structuredClone(graph);mutate(copy);assert.throws(()=>validateGraph(copy));}
+ assert.throws(()=>get('materials','missing'));
+});
+test('all produced pages use relative internal paths',()=>{
+ for(const f of ['dist/index.html','dist/evolution/index.html','dist/tools/index.html','dist/tools/hand-drill/index.html',...['parts','materials','makers'].flatMap(kind=>[`dist/${kind}/index.html`,...graph[kind].map(x=>`dist/${kind}/${x.id}/index.html`)])]){
+  const text=readFileSync(f,'utf8');assert(!/\b(?:src|href)\s*=\s*["']\//i.test(text),f);
+ }
+});
+test('documented links cannot omit their evidence',()=>{
+ const copy=structuredClone(graph);copy.tools[1].relationType='documented';copy.tools[1].relationSource=null;
+ assert.throws(()=>validateGraph(copy),/missing relation source/);
+});
+test('material media and attribution exist for each linked material',()=>{
+ for(const m of graph.materials){assert(existsSync(`dist/${m.img}`),m.id);assert(m.author&&m.license&&m.licenseUrl&&m.imageUrl&&m.origin,m.id);}
+});
+test('all explicit part and maker IDs resolve',()=>{
+ for(const part of graph.parts){for(const id of part.materialIds)assert.equal(get('materials',id).id,id);for(const id of part.makerIds)assert.equal(get('makers',id).id,id);}
+});
