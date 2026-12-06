@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // A teaching diagram, not the measured construction of a particular drill.
-export function mountModel({viewport,onSelect=()=>{},onMarkers=()=>{}}){
+export function mountModel({viewport,onSelect=()=>{},onHover=()=>{},onMarkers=()=>{}}){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;viewport.appendChild(renderer.domElement);
@@ -60,11 +60,16 @@ export function mountModel({viewport,onSelect=()=>{},onMarkers=()=>{}}){
  function select(id){selected=id;for(const mesh of selectable)mesh.material=mesh.userData.part===id?mats.highlight:mesh.userData.original}
  function setGrip(value){grip=Math.max(0,Math.min(1,value));key.rotation.y=grip*Math.PI*2;for(const jaw of jaws){const r=.22-.13*grip;const a=jaw.userData.angle;jaw.position.y=Math.cos(a)*r;jaw.position.z=Math.sin(a)*r;jaw.rotation.x=a}}
  setGrip(0);
- const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null;
- renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
- renderer.domElement.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(clickable,false)[0];if(hit)onSelect(hit.object.userData.part);down=null});
+ const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null,hovered=null;
+ function hitPart(e){const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);return ray.intersectObjects(clickable,false)[0]?.object.userData.part||null}
+ function setHover(id){if(id===hovered)return;hovered=id;onHover(id)}
+ renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];setHover(null)});
+ renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||down)return;setHover(hitPart(e))});
+ renderer.domElement.addEventListener('pointerleave',()=>{down=null;setHover(null)});
+ renderer.domElement.addEventListener('pointercancel',()=>{down=null;setHover(null)});
+ renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1])>5;down=null;if(!moved){const id=hitPart(e);if(id)onSelect(id)}});
  const observer=new ResizeObserver(()=>{let w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});observer.observe(viewport);
  function render(now){requestAnimationFrame(render);const dt=Math.min(.05,(now-last)/1000);last=now;opening+=(Number(expanded)-opening)*Math.min(1,dt*5);left.position.z=-.32-opening*1.05;right.position.z=.05+opening*1.3;right.position.y=-opening*.55;mats.shell.transparent=opening>.01;mats.shell.opacity=1-opening*.78;mats.shell.depthWrite=opening<.01;rotating.rotation.x+=dt*speed*12;fan.rotation.x+=dt*speed*12;pinion1.rotation.z+=dt*speed*12;gear1.rotation.z-=dt*speed*6;pinion2.rotation.z-=dt*speed*6;gear2.rotation.z+=dt*speed*3;chuck.rotation.x+=dt*speed*3;trigger.rotation.z=.13-speed*.16;controls.update();renderer.render(scene,camera);const points={};for(const [id,obj] of Object.entries(markers)){const point=new THREE.Vector3();obj.getWorldPosition(point);point.project(camera);points[id]={x:(point.x+1)*viewport.clientWidth/2,y:(1-point.y)*viewport.clientHeight/2}}onMarkers(points,viewport.clientWidth,viewport.clientHeight)}
  requestAnimationFrame(render);
- return {select,explode:value=>{expanded=value},resetView,setSpeed:value=>{speed=Math.max(0,Math.min(1,value))},setGrip};
+ return {select,explode:value=>{expanded=value},resetView,setCalloutMode:all=>{camera.fov=all?58:35;camera.updateProjectionMatrix()},setSpeed:value=>{speed=Math.max(0,Math.min(1,value))},setGrip};
 }

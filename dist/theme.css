@@ -42,3 +42,6 @@ h1,h2,h3,h4{color:var(--ink);font-family:var(--serif);letter-spacing:0}p{line-he
 .detail a:hover,.evidence-list a:hover,.image-credit a:hover,.compare-box a:hover,.sources a:hover,.notice a:hover,.material-preview a:hover,.data-table a:hover,.photo-credit a:hover,.info-box a:hover{color:var(--accent)}
 /* Reading copy remains 16 px; compact UI labels and metadata stay monospaced. */
 .category-card p,.entity-card p,.entity-main>p,.detail p:not(.eyebrow),.step-card p,.evidence-list article p,.data-table td,.notice{font-size:16px;line-height:1.85}
+#tool-recipe td:first-child{min-width:90px;white-space:nowrap}
+@media(max-width:800px){.rotation-indicator{top:52px;left:22px;gap:4px}.rotation-indicator span{font-size:22px}.rotation-indicator small{font-size:10px}}
+#tool-recipe td:first-child a{white-space:nowrap}
