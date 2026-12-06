@@ -1,0 +1,188 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+// All positions are teaching illustrations rather than measurements of an artefact.
+export function mountModel({ viewport, onSelect, onDepth, onAssemblyState = () => {} }) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  viewport.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+  const resetCamera = () => camera.position.set(4.9, 3.1, 9.5);
+  resetCamera();
+  const orbit = new OrbitControls(camera, renderer.domElement);
+  orbit.target.set(0, 0.35, 0);
+  orbit.enableDamping = true;
+  orbit.minDistance = 4;
+  orbit.maxDistance = 14;
+  orbit.update();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x809783, 2));
+  const light = new THREE.DirectionalLight(0xfff7e4, 2.3);
+  light.position.set(4, 8, 6);
+  scene.add(light);
+
+  const mat = color => new THREE.MeshStandardMaterial({ color, roughness: 0.85 });
+  const materials = { shaft: mat(0xa87649), tip: mat(0x68746b), binding: mat(0xc3a46e) };
+  const highlight = mat(0xe6c16c);
+  const bark = mat(0x563820);
+  const drill = new THREE.Group();
+  scene.add(drill);
+  const clickable = [];
+  const part = (mesh, id, parent) => {
+    mesh.userData.part = id;
+    parent.add(mesh);
+    clickable.push(mesh);
+    return mesh;
+  };
+
+  // Two separate jaws leave a visible slot at the lower end of the shaft.
+  const shaft = new THREE.Group();
+  drill.add(shaft);
+  const shaftBody = part(new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.13, 3.65, 24), materials.shaft), 'shaft', shaft);
+  shaftBody.position.y = 0.765;
+  for (const side of [-1, 1]) {
+    const jaw = part(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 0.19), materials.shaft), 'shaft', shaft);
+    jaw.position.set(side * 0.079, -1.23, 0);
+  }
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.055, 3.5, 0.012), bark);
+  stripe.position.set(0, 0.8, 0.113);
+  shaft.add(stripe);
+
+  // The thin tang is visibly inside the slot before the tip is withdrawn.
+  const tip = new THREE.Group();
+  drill.add(tip);
+  const tang = part(new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.46, 0.15), materials.tip), 'tip', tip);
+  tang.position.y = -1.3;
+  const point = part(new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.86, 5), materials.tip), 'tip', tip);
+  point.rotation.z = Math.PI;
+  point.position.y = -1.84;
+
+  // Each loop is a separate visual portion of one binding, not a counted part.
+  const binding = new THREE.Group();
+  drill.add(binding);
+  const loops = [];
+  for (let i = 0; i < 7; i++) {
+    const loop = part(new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.023, 8, 40, Math.PI * 1.88), materials.binding), 'binding', binding);
+    loops.push(loop);
+  }
+
+  // Palms are explanatory overlays and are not counted as tool components.
+  const palms = [];
+  const skin = mat(0xc79c7e);
+  for (const side of [-1, 1]) {
+    const hand = new THREE.Group();
+    const palm = new THREE.Mesh(new RoundedBoxGeometry(0.31, 0.43, 0.18, 4, 0.075), skin);
+    hand.add(palm);
+    const thumb = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.22, 0.13, 3, 0.045), skin);
+    thumb.position.set(-side * 0.12, -0.12, 0.07);
+    thumb.rotation.z = side * 0.6;
+    hand.add(thumb);
+    hand.position.set(side * 0.3, 1.65, side * 0.03);
+    hand.rotation.y = side * 0.18;
+    scene.add(hand);
+    palms.push({ hand, side });
+  }
+
+  const bead = new THREE.Mesh(new THREE.SphereGeometry(0.55, 40, 24), mat(0xc6b5a4));
+  bead.scale.set(1, 0.55, 1);
+  bead.position.y = -2.62;
+  scene.add(bead);
+  const hole = new THREE.Mesh(new THREE.CircleGeometry(0.08, 24), mat(0x384c3f));
+  hole.rotation.x = -Math.PI / 2;
+  hole.position.y = -2.313;
+  hole.visible = false;
+  scene.add(hole);
+  const ground = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.5, 0.12, 48), mat(0x97aa98));
+  ground.position.y = -3;
+  scene.add(ground);
+
+  let depth = 0, expanded = false, strokes = 0, direction = 0, travel = 0;
+  let tipSeparation = 0, bindingSeparation = 0, palmOffset = 0;
+  function select(id) {
+    shaftBody.material = id === 'shaft' ? highlight : materials.shaft;
+    shaft.children.filter(x => x.userData.part === 'shaft').forEach(x => { x.material = id === 'shaft' ? highlight : materials.shaft; });
+    tip.children.forEach(x => { x.material = id === 'tip' ? highlight : materials.tip; });
+    loops.forEach(x => { x.material = id === 'binding' ? highlight : materials.binding; });
+  }
+  function updateDepth() {
+    onDepth(depth, Math.floor(strokes / 2));
+    hole.visible = depth > 0;
+    hole.scale.setScalar(0.65 + depth * 0.5);
+  }
+  updateDepth();
+  const ray = new THREE.Raycaster();
+  const mouse = new THREE.Vector2();
+  let down;
+  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+    const r = renderer.domElement.getBoundingClientRect();
+    mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(mouse, camera);
+    const hit = ray.intersectObjects(clickable)[0];
+    if (hit) onSelect(hit.object.userData.part);
+  });
+  const resize = () => {
+    const w = viewport.clientWidth, h = viewport.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+  new ResizeObserver(resize).observe(viewport);
+  resize();
+  let before = performance.now(), lastAssemblyState = '';
+  function showAssembly(state) { if (state !== lastAssemblyState) { lastAssemblyState = state; onAssemblyState(state); } }
+  function animate(now) {
+    const dt = Math.min((now - before) / 1000, 1);
+    before = now;
+    // Unwrap before withdrawing; on assembly insert first, then wrap.
+    if (expanded) {
+      if (bindingSeparation < 1) bindingSeparation = Math.min(1, bindingSeparation + dt / 0.9);
+      else tipSeparation = Math.min(1, tipSeparation + dt / 0.8);
+    } else {
+      if (tipSeparation > 0) tipSeparation = Math.max(0, tipSeparation - dt / 0.8);
+      else bindingSeparation = Math.max(0, bindingSeparation - dt / 0.9);
+    }
+    const state = expanded
+      ? (bindingSeparation < 1 ? '拆解中：先松开绑扎' : tipSeparation < 1 ? '拆解中：抽出钻头' : '装回后才能捻动')
+      : (tipSeparation > 0 ? '装回中：先插入钻头' : bindingSeparation > 0 ? '装回中：再缠紧绑扎' : '');
+    showAssembly(state);
+    tip.position.y = -0.85 * tipSeparation;
+    loops.forEach((loop, i) => {
+      const unwrapped = THREE.MathUtils.clamp(bindingSeparation * 1.7 - i * 0.1, 0, 1);
+      loop.position.set((i % 2 ? 1 : -1) * unwrapped * (0.34 + i * 0.055), -1.34 + i * 0.045 + unwrapped * (i - 3) * 0.09, unwrapped * 0.13);
+      loop.rotation.set(Math.PI / 2 + unwrapped * (i % 2 ? 0.5 : -0.45), unwrapped * i * 0.15, unwrapped * (i % 2 ? 0.5 : -0.45));
+    });
+    drill.position.y += (((expanded || tipSeparation || bindingSeparation) ? 0.95 : -depth * 0.1) - drill.position.y) * (1 - Math.exp(-7 * dt));
+    palms.forEach(({ hand, side }) => { hand.position.y = 1.65 + drill.position.y; hand.position.z = side * (0.03 + palmOffset); });
+    orbit.update();
+    renderer.render(scene, camera);
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+  return {
+    select,
+    explode(value) { expanded = value; },
+    resetView() { resetCamera(); orbit.target.set(0, 0.35, 0); orbit.update(); },
+    rub(dx) {
+      if (expanded || tipSeparation > 0 || bindingSeparation > 0) return false;
+      drill.rotation.y += dx * 0.035;
+      palmOffset = THREE.MathUtils.clamp(palmOffset + dx * 0.003, -0.25, 0.25);
+      const sign = Math.sign(dx);
+      if (direction && sign !== direction && travel >= 15) {
+        strokes++;
+        depth = Math.min(1, strokes / 24);
+        travel = 0;
+      }
+      if (sign !== direction) direction = sign;
+      travel += Math.abs(dx);
+      updateDepth();
+      return true;
+    },
+    resetDepth() { depth = 0; strokes = 0; direction = 0; travel = 0; updateDepth(); }
+  };
+}

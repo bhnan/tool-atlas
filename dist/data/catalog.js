@@ -1,0 +1,12 @@
+// Eras are equal-width organisational bins, not a chronological scale.
+export const eras = ['旧石器','新石器','古代','中世纪','近代','现代'];
+export const tools = [
+ {id:'hand-drill',name:'手捻钻',era:'旧石器',lane:'钻孔',from:null,relationType:null,relationSource:null,status:'已完成',slot:0,icon:'hand',detail:'tools/hand-drill/',data:'hand-drill',source:'https://www.penn.museum/sites/expedition/the-origin-and-development-of-the-ancient-near-eastern-cylinder-seal/',sourceLabel:'Penn Museum：早期穿孔饰品',note:'结构为复原示意，非特定出土整件'},
+ {id:'bow-drill',name:'弓钻',era:'新石器',lane:'钻孔',from:'hand-drill',relationType:'inferred',relationSource:null,status:'计划中',slot:0,icon:'bow',source:'https://mci.si.edu/node/1258966',sourceLabel:'Smithsonian：新石器珠饰钻孔研究',note:'考古工作中有关于弓钻使用的推断'},
+ {id:'pump-drill',name:'泵钻',era:'古代',lane:'钻孔',from:'bow-drill',relationType:'inferred',relationSource:null,status:'计划中',slot:0,icon:'pump',source:'https://journals.ed.ac.uk/lithicstudies/article/download/1642/2305?inline=1',sourceLabel:'Journal of Lithic Studies：钻具构件',note:'位置为整理示意，前罗马时期证据有限'},
+ {id:'brace-drill',name:'曲柄手摇钻',era:'中世纪',lane:'钻孔',from:'pump-drill',relationType:'inferred',relationSource:null,status:'计划中',slot:0,icon:'brace',source:'https://collections.yorkarchaeologicaltrust.co.uk/files/original/74502/GB2837-PUB-AY-17-13_Wood-and-Woodworking-in-Anglo-Scandinavian-and-Medieval-York_C-A-Morris_web.pdf',sourceLabel:'York Archaeology：中世纪木工与曲柄钻',note:'曲柄钻具的时代与地域不尽相同'},
+ {id:'geared-drill',name:'齿轮手摇钻',era:'近代',lane:'钻孔',from:'brace-drill',relationType:'inferred',relationSource:null,status:'计划中',slot:0,icon:'gear',source:'https://victoriancollections.net.au/items/6263832ded3d1076761a0b1f',sourceLabel:'Victorian Collections：齿轮钻实例',note:'示例为手摇齿轮钻'},
+ {id:'electric-drill',name:'电钻',era:'近代',lane:'钻孔',from:'geared-drill',relationType:'inferred',relationSource:null,status:'下一个',slot:1,icon:'electric',source:'https://fein.com/en/fein/company/history/',sourceLabel:'FEIN：电动手钻的发展',note:'有线手持电钻，详情尚未制作'},
+ {id:'cordless-drill',name:'锂电钻',era:'现代',lane:'钻孔',from:'electric-drill',relationType:'inferred',relationSource:null,status:'计划中',slot:1,icon:'cordless',source:'https://www.bosch-professional.com/middle-east/en/products/gsr-120-li-06019G80L0',sourceLabel:'Bosch：锂电钻产品实例',note:'以可充电锂电池供电'},
+ {id:'drill-press',name:'台钻',era:'近代',lane:'钻孔',from:'geared-drill',relationType:'inferred',relationSource:null,status:'计划中',slot:2,icon:'press',source:'https://victoriancollections.net.au/items/6263832ded3d1076761a0b1f',sourceLabel:'Victorian Collections：装在支架上的齿轮手钻',note:'此连线为结构关联示意，并非确认的直接祖先'}
+];
