@@ -11,6 +11,7 @@ erasEl.innerHTML = eras.map(era => `<div><span>${escapeHTML(era)}</span></div>`)
 const board = document.getElementById('board');
 const edgeSVG = document.getElementById('edges');
 const lanes = [...new Set(tools.map(t => t.lane))];
+document.getElementById('lane-summary').textContent = lanes.join(' · ');
 const laneHeight = 545;
 board.style.height = `${lanes.length * laneHeight}px`;
 edgeSVG.style.height = `${lanes.length * laneHeight}px`;

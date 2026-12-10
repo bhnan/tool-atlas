@@ -1,10 +1,11 @@
+import {makeSourceLink,makeMakerLinks,materialPreviews,evidenceMarkup,revealListRow} from './tool-page-shared.js';
 import {get,path,descendantParts,metrics} from './data/graph.js';
 import {esc,top,footer,crumb,link} from './ui.js';
 import {layoutCallouts} from './callout-layout.js';
 const root='../../',tool=get('tools','cnc-mill'),data=tool.detailData,parts=data.partIds.map(id=>get('parts',id)),allParts=descendantParts(tool.id),partIds=new Set(allParts.map(p=>p.id));
 const $=id=>document.getElementById(id),materials=p=>p.materialIds.map(id=>get('materials',id));
-const makerLinks=p=>p.makerIds.length?p.makerIds.map(id=>link('makers',id,root)).join('、'):'未单独列出';
-const sourceLink=id=>{const s=data.sources[id];if(!s)throw new Error(`Missing CNC source: ${id}`);return `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a>`};
+const makerLinks=p=>makeMakerLinks(p,root);
+const sourceLink=id=>makeSourceLink(data,id,'Missing CNC source');
 $('site-header').innerHTML=top(root,'tools');$('site-footer').innerHTML=footer();
 $('breadcrumbs').innerHTML=crumb([{name:'首页',href:root},{name:'工具',href:root+'tools/'},{name:'铣削',href:root+'tools/#milling'},{name:data.title}]);
 $('summary').textContent=data.summary;$('part-count').textContent=`本模型 ${metrics(tool.id).partTypes} 类零件或未展开组件`;$('model-note').textContent=data.note;$('optional').textContent=data.optional;
@@ -19,12 +20,12 @@ const recipesToggle=$('recipes-toggle');recipesToggle.hidden=allParts.length<=in
 function updateRecipes(expanded){[...$('part-recipes').rows].forEach((row,i)=>{row.hidden=!expanded&&i>=initialRecipes});recipesToggle.setAttribute('aria-expanded',String(expanded));recipesToggle.textContent=expanded?'收起零件配方':`展开全部 ${allParts.length} 项`}
 recipesToggle.addEventListener('click',()=>updateRecipes(recipesToggle.getAttribute('aria-expanded')!=='true'));updateRecipes(false);
 $('steps').innerHTML=data.steps.map((p,i)=>`<article class="step-card"><span>${String(i+1).padStart(2,'0')} / 原理示意</span><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></article>`).join('');
-$('evidence-list').innerHTML=data.evidence.map(e=>`<article><span>${esc(e.type)}</span><p>${esc(e.text)}</p>${sourceLink(e.source)}</article>`).join('');
+$('evidence-list').innerHTML=evidenceMarkup(data.evidence,sourceLink);
 
 let model,selected=null,hovered=null,showAll=false,expanded=false,cutaway=false,released=false;
-function reveal(button){if(!button)return;const list=$('part-list'),a=button.getBoundingClientRect(),b=list.getBoundingClientRect();if(a.top<b.top)list.scrollTop+=a.top-b.top;else if(a.bottom>b.bottom)list.scrollTop+=a.bottom-b.bottom}
+function reveal(button){revealListRow($('part-list'),button)}
 function choose(id){if(id!==null&&!partIds.has(id))throw new Error(`Part not in tool: ${id}`);selected=id;document.querySelectorAll('[data-part]').forEach(b=>{const yes=b.dataset.part===id;b.classList.toggle('selected',yes);b.setAttribute('aria-pressed',String(yes))});if(id===null){hovered=null;model?.hover(null);$('part-detail').innerHTML='<p class="muted">点击零件查看详情；点击空白处或按 Esc 取消选择。</p>';model?.select(null);return}
- const p=get('parts',id),previews=materials(p).map(m=>`<div class="material-preview"><a href="${esc(path('materials',m.id,root))}"><img src="${esc(root+m.img)}" alt="${esc(m.name)}"></a><div><span class="photo-credit">材料</span><br>${link('materials',m.id,root)}</div></div>`).join('');
+ const p=get('parts',id),previews=materialPreviews(p,root);
  $('part-detail').innerHTML=`<p class="eyebrow">${esc(p.provenance)} · 数量 ${p.quantity}</p><h3>${esc(p.name)}</h3><p class="field">${esc(p.desc)}</p>${previews}<p class="field"><b>怎么做：</b>${esc(p.process)}</p><p class="field"><b>制作工具：</b>${makerLinks(p)}</p><p class="field">${link('parts',p.id,root)} · ${sourceLink(p.source)}</p>`;model?.select(id);reveal(document.querySelector(`[data-part="${id}"]`));
 }
 document.querySelectorAll('[data-part]').forEach(b=>{b.addEventListener('click',()=>choose(b.dataset.part));b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=b.dataset.part;model?.hover(hovered)}});b.addEventListener('pointerleave',()=>{hovered=null;model?.hover(null)})});

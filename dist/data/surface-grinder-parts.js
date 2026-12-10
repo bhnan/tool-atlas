@@ -1,0 +1,30 @@
+// Every id denotes a manufactured type, not a prop.
+const P=(id,name,quantity,materialIds,makerIds,source,process,desc,icon,color='#809a8b',unexpanded=false)=>({id,name,quantity,materialIds,makerIds,source,process,desc,icon,color,era:'现代（教学示意）',provenance:unexpanded?'工业原理 / 未展开组件':'工业原理 / 示意',unexpanded,childPartIds:[]});
+export default [
+ P('sg-bed','床身',1,['gray-cast-iron'],['foundry-equipment','milling-machine','grinding-machine'],'patent','铸造并精加工导向安装面。','固定承载床鞍、立柱与进给装置。','lathe-bed','#4d806b'),
+ P('sg-column','立柱',1,['gray-cast-iron'],['foundry-equipment','milling-machine','grinding-machine'],'patent','铸造并加工导轨安装面。','固定在床身上，为磨头提供垂直导向。','grinder-column','#4d806b'),
+ P('sg-saddle','床鞍',1,['gray-cast-iron'],['foundry-equipment','milling-machine','grinding-machine'],'hydraulics','铸造并精加工横向导向面。','沿床身横向移动，承载液压缸和工作台导轨。','lathe-saddle','#95afa0'),
+ P('sg-table','工作台',1,['gray-cast-iron'],['foundry-equipment','milling-machine','grinding-machine'],'patent','铸造成形并精加工台面和导向面。','在床鞍上左右往复，承载电磁吸盘及工件。','grinder-table','#84918b'),
+ P('sg-ways','导轨',6,['steel'],['milling-machine','grinding-machine','heat-treatment-furnace'],'patent','加工、热处理并精磨导向面。','床身、床鞍与立柱处的导向面按类别示意。','lathe-rail','#84918b'),
+ P('sg-cylinder','液压缸',1,['steel'],['lathe','grinding-machine'],'hydraulics','加工缸筒及端盖，装配内部活塞与密封件；内部不展开。','固定在床鞍上，液压压力驱动活塞及活塞杆往复。','grinder-cylinder','#7f958a',true),
+ P('sg-piston-rod','活塞杆',1,['steel'],['lathe','grinding-machine','heat-treatment-furnace'],'hydraulics','车削并精磨杆面。','一端连接活塞，另一端连接工作台；随工作台左右运动。','lathe-shaft','#b4c5b8'),
+ P('sg-hydraulic-unit','液压动力单元',1,['steel','copper','engineering-plastic'],['lathe','coil-winder'],'hydraulics','加工油箱、泵和电机后组装；内部不展开。','提供液压油与压力；电机、泵与油箱作为未展开组件。','grinder-hydraulic','#46514b',true),
+ P('sg-hose','液压软管',3,['nitrile-rubber','steel','polyurethane'],[],'hose','丁腈橡胶内管外加钢丝编织增强层，再包聚氨酯外层；本图未记录具体制作设备。','一根连接动力单元与换向阀，另两根连接阀与液压缸两侧。材料以 Parker 692PU 为示例：NBR 内管、钢丝增强层、聚氨酯外层；本模型并非该型号。','lathe-belt','#46514b'),
+ P('sg-valve','换向阀',1,['steel'],['lathe','milling-machine'],'hydraulics','加工阀体并组装阀芯；内部不展开。','换向杠杆动作时改变两侧油路的流向。','grinder-valve','#84918b',true),
+ P('sg-dogs','换向挡块',2,['steel'],['milling-machine','grinding-machine'],'patent','加工挡块及安装面。','安装在工作台前面，左右到位时分别触动换向杠杆。','grinder-dog','#d0a55c'),
+ P('sg-reverser','换向杠杆',1,['steel'],['lathe','milling-machine'],'patent','加工杠杆和枢轴并组装。','被工作台挡块触动，示意控制换向阀。','lathe-lever','#d0a55c'),
+ P('sg-feed-screw','进给丝杠',2,['steel'],['lathe','grinding-machine','heat-treatment-furnace'],'patent','加工螺纹、热处理并精磨轴颈。','横向及垂直丝杠把手轮转动变成直线进给；有实心芯杆。','lathe-screw','#84918b'),
+ P('sg-feed-nut','进给螺母',2,['steel'],['lathe','milling-machine'],'patent','加工螺纹与连接面。','分别固定在床鞍与磨头上，与对应丝杠配合。','lathe-nut','#d0a55c'),
+ P('sg-handwheel','进给手轮',2,['steel'],['lathe','milling-machine'],'patent','加工轮体与轴孔。','横向和垂直手轮分别与相应丝杠同步旋转。','lathe-wheel','#46514b'),
+ P('sg-ratchet','横向进给棘轮',1,['steel'],['lathe','milling-machine','heat-treatment-furnace'],'manual','加工轮体和齿形并热处理。','换向时由棘爪推动，示意横向小步进给。','lathe-gear','#d0a55c'),
+ P('sg-pawl','棘爪',1,['steel'],['milling-machine','heat-treatment-furnace'],'patent','加工棘爪轮廓与枢轴并热处理。','换向间歇时随摆臂示意推动棘轮一齿，往复行程中抬起复位；液压驱动细节未展开，实际结构因机型而异。','grinder-pawl','#84918b'),
+ P('sg-wheel-head','磨头箱体',1,['gray-cast-iron'],['foundry-equipment','milling-machine'],'spindle','铸造成形并加工电机和轴承的安装位。','沿立柱上下移动，支承砂轮主轴及驱动电机。','lathe-head','#95afa0'),
+ P('sg-spindle-motor','砂轮主轴电机',1,['steel','copper','silicon-steel','engineering-plastic'],['coil-winder','stamping-press','lathe'],'spindle','制作铁芯、绕组和机壳后组装；内部不展开。','同轴驱动砂轮主轴；内部不展开。','lathe-motor','#46514b',true),
+ P('sg-spindle','砂轮主轴',1,['steel'],['lathe','grinding-machine','heat-treatment-furnace'],'spindle','车削、热处理并精磨轴颈。','由电机驱动，在轴承中旋转，并承载砂轮法兰。','lathe-shaft','#84918b'),
+ P('sg-bearings','主轴轴承',2,['steel'],['lathe','grinding-machine','heat-treatment-furnace'],'spindle','加工套圈并组装；内部不展开。','支承砂轮主轴，内部滚动体不展开。','lathe-bearing','#46514b',true),
+ P('sg-flanges','砂轮法兰',2,['steel'],['lathe','grinding-machine'],'spindle','车削并精加工定位面。','位于砂轮两侧，将砂轮固定在主轴上；砂轮本身是道具。','lathe-pulley','#84918b'),
+ P('sg-guard','砂轮罩',1,['steel'],[],'safety','加工并组装罩体；本图未记录具体制作设备。','覆盖砂轮的大部分区域；本模型的罩体为教学简化。','grinder-guard','#4d806b'),
+ P('sg-chuck','电磁吸盘',1,['steel','copper','engineering-plastic'],['coil-winder','milling-machine'],'magnet','加工磁极和外壳，绕制线圈后组装；内部不展开。','线圈通电产生磁力以吸持铁磁工件；内部不展开。','grinder-chuck','#5e7486',true),
+ P('sg-chuck-control','吸盘控制器与开关',1,['steel','copper','engineering-plastic'],['injection-molding-machine'],'magnet','塑料外壳可注塑成形，再组装电源与控制元件；本图未记录全部设备，内部不展开。','模型中以拨动电气开关示意吸盘通断，不是永久磁吸盘的机械换极。','grinder-switch','#5e7486',true),
+ P('sg-cabinet','电气柜',1,['steel','copper','engineering-plastic'],['injection-molding-machine'],'patent','加工柜体并组装电气元件；塑料件可注塑成形，本图未记录全部制作设备。','容纳机床控制与供电部件；内部不展开。','lathe-cabinet','#4d806b',true)
+];

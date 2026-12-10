@@ -4,7 +4,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {graph,validateGraph,get,partUsers,materialUsers,makerUsers,parentParts,descendantParts,metrics,path} from '../dist/data/graph.js';
 
 test('catalog and static pages have one source of truth',()=>{
- assert.equal(graph.tools.length,9);assert.equal(graph.tools.filter(t=>t.status==='已完成').length,3);
+ assert.equal(graph.tools.length,12);assert.equal(graph.tools.filter(t=>t.status==='已完成').length,6);
  for(const kind of ['parts','materials','makers'])for(const item of graph[kind])assert(existsSync(`dist/${kind}/${item.id}/index.html`));
  for(const tool of graph.tools.filter(t=>t.status==='已完成'))assert(existsSync(`dist/${tool.detail}index.html`));
  assert.equal(path('materials','wood','../../'),'../../materials/wood/');
@@ -25,7 +25,7 @@ test('missing, duplicate and wrong-type references fail loudly',()=>{
  assert.throws(()=>get('materials','missing'));
 });
 test('all produced pages use relative internal paths',()=>{
- for(const f of ['dist/index.html','dist/evolution/index.html','dist/tools/index.html','dist/tools/hand-drill/index.html','dist/tools/electric-drill/index.html','dist/tools/cnc-mill/index.html',...['parts','materials','makers'].flatMap(kind=>[`dist/${kind}/index.html`,...graph[kind].map(x=>`dist/${kind}/${x.id}/index.html`)])]){
+ for(const f of ['dist/index.html','dist/evolution/index.html','dist/tools/index.html','dist/tools/hand-drill/index.html','dist/tools/electric-drill/index.html','dist/tools/cnc-mill/index.html','dist/tools/manual-lathe/index.html','dist/tools/surface-grinder/index.html','dist/tools/box-furnace/index.html',...['parts','materials','makers'].flatMap(kind=>[`dist/${kind}/index.html`,...graph[kind].map(x=>`dist/${kind}/${x.id}/index.html`)])]){
   const text=readFileSync(f,'utf8');assert(!/\b(?:src|href)\s*=\s*["']\//i.test(text),f);
  }
 });
@@ -79,4 +79,46 @@ test('shared industrial descriptions are tool-neutral and CNC icons exist withou
  const svg=readFileSync('dist/icons/encyclopedia.svg','utf8');
  for(const id of get('tools','cnc-mill').detailData.partIds){const part=get('parts',id);assert.ok(svg.includes(`id="${part.icon}"`),`${id}: missing ${part.icon}`);assert.notEqual(part.icon,'electric-housing');}
  for(const id of ['cnc-timing-belt','cnc-pulley'])assert.notEqual(get('parts',id).icon,'electric-gear');
+});
+
+test('manual lathe has a separate turning lane and validated maker backlinks',async()=>{
+ const {makerTool}=await import('../dist/data/graph.js');const tool=get('tools','manual-lathe');
+ assert.equal(tool.lane,'车削');assert.equal(tool.era,'近代');assert.equal(tool.from,null);assert.equal(tool.status,'已完成');assert.equal(makerTool('lathe').id,tool.id);
+ assert.equal(metrics(tool.id).partTypes,tool.detailData.partIds.length);assert.ok(metrics(tool.id).partTypes>22);
+ for(const id of tool.detailData.partIds){const p=get('parts',id);assert.ok(p.materialIds.length);assert.ok(tool.detailData.sources[p.source]);assert.ok(existsSync(`dist/parts/${id}/index.html`))}
+});
+
+
+test('surface grinder has a distinct lane, maker backlink and source-validated parts',async()=>{
+ const {makerTool}=await import('../dist/data/graph.js'),tool=get('tools','surface-grinder');
+ assert.equal(tool.lane,'磨削');assert.equal(tool.from,null);assert.equal(tool.status,'已完成');assert.equal(makerTool('grinding-machine').id,tool.id);
+ assert.equal(metrics(tool.id).partTypes,tool.detailData.partIds.length);
+ for(const id of tool.detailData.partIds){const p=get('parts',id);assert.ok(tool.detailData.sources[p.source]);assert.ok(existsSync(`dist/parts/${id}/index.html`))}
+ const copy=structuredClone(graph);copy.tools.find(t=>t.id===tool.id).detailData.partIds.push('sg-missing');assert.throws(()=>validateGraph(copy),/missing parts/);
+});
+
+test('surface grinder part icons use available non-drill symbols',()=>{
+ const svg=readFileSync('dist/icons/encyclopedia.svg','utf8');
+ for(const part of descendantParts('surface-grinder')){assert.ok(svg.includes(`id="${part.icon}"`),`${part.id}: missing icon ${part.icon}`);assert.doesNotMatch(part.icon,/electric-housing|drill-tip|hand-drill/)}
+});
+
+test('machine maker entries use distinct appropriate symbols and hose lists all sourced layers',()=>{
+ const svg=readFileSync('dist/icons/encyclopedia.svg','utf8');
+ for(const [id,icon] of [['lathe','lathe-machine'],['grinding-machine','grinder-machine'],['heat-treatment-furnace','furnace-machine'],['foundry-equipment','foundry-machine'],['milling-machine','milling-machine']]){
+  assert.equal(get('makers',id).icon,icon);assert.ok(svg.includes(`id="${icon}"`));
+ }
+ const hose=get('parts','sg-hose');assert.deepEqual(hose.materialIds,['nitrile-rubber','steel','polyurethane']);assert.equal(hose.quantity,3);
+ assert.match(get('tools','surface-grinder').detailData.sources.hose.url,/Rubber-Hose-with-PU-Cover/);
+ const n=get('materials','nitrile-rubber');assert.equal(n.author,'Cjp24');assert.equal(n.license,'CC BY-SA 3.0');assert.ok(existsSync(`dist/${n.img}`));
+ const d=get('tools','surface-grinder').detailData;assert.match(d.sources.manual.label,/K\. O\. Lee/);assert.ok(d.evidence.some(e=>e.text.includes('0.0254')));
+});
+
+
+test('box furnace has a distinct lane, maker backlink, validated parts, source and icons',async()=>{
+ const {makerTool}=await import('../dist/data/graph.js'),tool=get('tools','box-furnace'),svg=readFileSync('dist/icons/encyclopedia.svg','utf8');
+ assert.equal(tool.lane,'热处理');assert.equal(tool.from,null);assert.equal(tool.status,'已完成');assert.equal(makerTool('heat-treatment-furnace').id,tool.id);
+ assert.equal(metrics(tool.id).partTypes,17);assert.equal(metrics(tool.id).partTypes,tool.detailData.partIds.length);assert.equal(get('parts','bf-crossbeam').quantity,1);assert.equal(get('parts','bf-heater').quantity,8);assert.equal(get('parts','bf-wiring').quantity,4);
+ for(const id of tool.detailData.partIds){const p=get('parts',id);assert.ok(tool.detailData.sources[p.source]);assert.ok(existsSync(`dist/parts/${id}/index.html`));assert.ok(svg.includes(`id="${p.icon}"`),id)}
+ for(const id of ['refractory-brick','ceramic-fibre','nickel-chromium']){const m=get('materials',id);assert.ok(m.author&&m.license&&m.licenseUrl&&m.imageUrl&&existsSync(`dist/${m.img}`))}
+ const copy=structuredClone(graph);copy.tools.find(t=>t.id===tool.id).detailData.partIds.push('bf-missing');assert.throws(()=>validateGraph(copy),/missing parts/);
 });

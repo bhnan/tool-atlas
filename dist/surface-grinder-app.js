@@ -1,0 +1,32 @@
+import {makeSourceLink,makeMakerLinks,materialPreviews,evidenceMarkup,revealListRow} from './tool-page-shared.js';
+import {get,descendantParts,metrics} from './data/graph.js';
+import {esc,top,footer,crumb,link} from './ui.js';
+import {GRINDER} from './models/surface-grinder-kinematics.js';
+const root='../../',tool=get('tools','surface-grinder'),data=tool.detailData,parts=descendantParts(tool.id),partIds=new Set(parts.map(p=>p.id));
+const $=id=>document.getElementById(id),materials=p=>p.materialIds.map(id=>get('materials',id));
+const makerLinks=p=>makeMakerLinks(p,root),sourceLink=id=>makeSourceLink(data,id,'Missing grinder source');
+$('site-header').innerHTML=top(root,'tools');$('site-footer').innerHTML=footer();
+$('breadcrumbs').innerHTML=crumb([{name:'首页',href:root},{name:'工具',href:root+'tools/'},{name:'磨削',href:root+'tools/#grinding'},{name:data.title}]);
+$('summary').textContent=data.summary;$('part-count').textContent=`本模型 ${metrics(tool.id).partTypes} 类`;$('model-note').textContent=data.note;$('optional').textContent=data.optional;
+$('parts-shortcut').textContent=`查看本模型 ${metrics(tool.id).partTypes} 类零件配方 →`;
+const materialIds=[...new Set(parts.flatMap(p=>p.materialIds))];
+$('tool-info').innerHTML=`<h2>基础属性</h2><div class="info-art"><svg class="catalog-icon" aria-hidden="true"><use href="${root}icons/encyclopedia.svg#grinder-machine"></use></svg></div><dl><dt>类型</dt><dd>磨削工具</dd><dt>时代</dt><dd>现代 / 结构示意</dd><dt>动力</dt><dd>${esc(data.power)}</dd><dt>零件</dt><dd>本模型 ${metrics(tool.id).partTypes} 类零件或未展开组件</dd><dt>主要材料</dt><dd>${materialIds.map(id=>link('materials',id,root)).join('、')}</dd><dt>泳道</dt><dd>磨削；暂无已录入的前后代关系</dd></dl><p class="photo-credit">原创示意图，不代表具体机型。</p>`;
+$('part-list').innerHTML=parts.map((p,i)=>`<button data-part="${esc(p.id)}" aria-pressed="false"><i class="dot" style="background:${esc(p.color)}"></i><span><b>${esc(p.name)}</b><small>${esc(materials(p).map(m=>m.name).join('、'))}</small></span><span>${String(i+1).padStart(2,'0')}</span></button>`).join('');
+$('tool-recipe').innerHTML=`<tr><td>${link('tools',tool.id,root)}</td><td><a href="#part-recipes-section">本模型 ${metrics(tool.id).partTypes} 类，查看配方 →</a></td><td>${esc(data.assembly)}</td></tr>`;
+const initial=6;$('part-recipes').innerHTML=parts.map((p,i)=>`<tr${i>=initial?' hidden':''}><td>${link('parts',p.id,root)} × ${p.quantity}</td><td>${p.materialIds.map(id=>link('materials',id,root)).join('、')}</td><td>${esc(p.process)}</td><td>${makerLinks(p)}</td></tr>`).join('');
+const toggle=$('recipes-toggle');function updateRecipes(expanded){[...$('part-recipes').rows].forEach((row,i)=>row.hidden=!expanded&&i>=initial);toggle.setAttribute('aria-expanded',String(expanded));toggle.textContent=expanded?'收起零件配方':`展开全部 ${parts.length} 项`};toggle.hidden=parts.length<=initial;toggle.addEventListener('click',()=>updateRecipes(toggle.getAttribute('aria-expanded')!=='true'));updateRecipes(false);
+$('steps').innerHTML=data.steps.map((p,i)=>`<article class="step-card"><span>${String(i+1).padStart(2,'0')} / 原理示意</span><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></article>`).join('');$('evidence-list').innerHTML=evidenceMarkup(data.evidence,sourceLink);
+let model,labels=false,expanded=false;
+function selected(choice){const id=choice?.partId||null;if(id&&!partIds.has(id))throw Error(`Part not in grinder: ${id}`);document.querySelectorAll('[data-part]').forEach(b=>{const active=b.dataset.part===id;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});if(!id){$('part-detail').innerHTML='<p class="muted">点击零件查看详情；点击空白处或按 Esc 取消选择。</p>';return}const p=get('parts',id);$('part-detail').innerHTML=`<p class="eyebrow">${esc(p.provenance)} · 数量 ${p.quantity}</p><h3>${esc(p.name)}</h3><p class="field">${esc(p.desc)}</p>${materialPreviews(p,root)}<p class="field"><b>怎么做：</b>${esc(p.process)}</p><p class="field"><b>制作工具：</b>${makerLinks(p)}</p><p class="field">${link('parts',p.id,root)} · ${sourceLink(p.source)}</p>`;revealListRow($('part-list'),document.querySelector(`[data-part="${id}"]`))}
+document.querySelectorAll('[data-part]').forEach(b=>{b.addEventListener('click',()=>model?.selectPart(b.dataset.part));b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')model?.hoverPart(b.dataset.part)});b.addEventListener('pointerleave',()=>model?.hoverPart(null))});
+function status(text,error=false){$('grinder-status').textContent=text;$('grinder-status').classList.toggle('error',error)}
+function run(action,message){try{action();if(message)status(message)}catch(e){status(e.message,true)}}
+try{const {mountModel}=await import('./models/surface-grinder.js');model=mountModel({viewport:$('viewport'),calloutSvg:$('callouts'),onSelection:selected,onStatus:status,onMetrics:m=>{$('motion-stats').textContent=`工作台 ${m.x.toFixed(2)} · 床鞍 ${m.z.toFixed(2)} · 磨头 ${m.y.toFixed(2)}（位置示意）`;$('run').textContent=m.running?'停止磨削':'开始磨削';$('run').setAttribute('aria-pressed',String(m.running))}});window.__surfaceGrinderModel=model}catch(e){console.error('三维模型不可用',e);$('fallback').hidden=false}selected(null);
+$('toggle-callouts').onclick=()=>{labels=!labels;model?.setLabels(labels);$('toggle-callouts').setAttribute('aria-pressed',String(labels));$('toggle-callouts').textContent=labels?'仅显示当前标注':'显示主要标注'};
+$('explode').onclick=()=>run(()=>{model.setExploded(!expanded);expanded=!expanded;$('explode').textContent=expanded?'装回':'拆开';$('explode').setAttribute('aria-pressed',String(expanded))},'拆装是教学示意。');
+$('hold').onclick=()=>run(()=>{const held=!model.state().holding;model.setHold(held);$('hold').textContent=held?'松开吸盘':'吸住工件';$('hold').setAttribute('aria-pressed',String(held))},'电磁吸盘通断为示意。');
+$('run').onclick=()=>run(()=>model.state().running?model.stop():model.begin(),'工作台往复与亮线为示意。');
+$('focus-front').onclick=()=>model?.front();$('focus-hydraulic').onclick=()=>model?.hydraulicView();$('focus-wheel').onclick=()=>model?.wheelView();$('focus-ratchet').onclick=()=>model?.ratchetView();$('reset-view').onclick=()=>model?.resetView();
+$('cross').oninput=e=>run(()=>{model.setCross(Number(e.target.value));$('cross-text').textContent=`${Number((Number(e.target.value)/GRINDER.scenePerMm).toFixed(2))} mm`});
+$('vertical').oninput=e=>run(()=>{model.setVertical(Number(e.target.value));$('vertical-text').textContent=`${Number((Number(e.target.value)/GRINDER.scenePerMm).toFixed(2))} mm`});
+if(!model)for(const id of ['toggle-callouts','explode','hold','run','focus-front','focus-hydraulic','focus-wheel','focus-ratchet','reset-view','cross','vertical'])$(id).disabled=true;

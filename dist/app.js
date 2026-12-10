@@ -1,3 +1,4 @@
+import {makeSourceLink,makeMakerLinks,materialPreviews,evidenceMarkup,revealListRow} from './tool-page-shared.js';
 import {graph,get,path} from './data/graph.js';
 import {comparison} from './comparison.js';
 import {esc,icon,top,footer,crumb,link} from './ui.js';
@@ -7,8 +8,8 @@ const parts=data.partIds.map(id=>get('parts',id));
 const byId=id=>document.getElementById(id);
 byId('comparison').innerHTML=comparison('hand-drill','electric-drill',root);
 const materialOf=p=>p.materialIds.map(id=>get('materials',id));
-const sourceLink=id=>{const source=data.sources[id];return `<a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.label)}</a>`};
-const makerLinks=p=>p.makerIds.length?p.makerIds.map(id=>link('makers',id,root)).join('、'):'徒手（复原示意）';
+const sourceLink=id=>makeSourceLink(data,id);
+const makerLinks=p=>makeMakerLinks(p,root,'徒手（复原示意）');
 const toolLinks=items=>items.map(item=>item.status==='已完成'?link('tools',item.id,root):`<span class="muted">${esc(item.name)}（制作中）</span>`).join('、');
 byId('site-header').innerHTML=top(root,'tools');byId('site-footer').innerHTML=footer();
 byId('breadcrumbs').innerHTML=crumb([{name:'首页',href:root},{name:'工具',href:root+'tools/'},{name:'钻孔',href:root+'tools/#drilling'},{name:data.title}]);
@@ -22,15 +23,15 @@ byId('part-list').innerHTML=parts.map((p,i)=>`<button data-part="${esc(p.id)}"><
 byId('tool-recipe').innerHTML=`<tr><td>${icon('tool',root,'inline-icon')}${link('tools',tool.id,root)}</td><td>${parts.map(p=>`<div>${icon(p.icon,root,'inline-icon')}${link('parts',p.id,root)} × ${p.quantity}</div>`).join('')}</td><td>${esc(data.assembly)}</td></tr>`;
 byId('part-recipes').innerHTML=parts.map(p=>`<tr><td>${icon(p.icon,root,'inline-icon')}${link('parts',p.id,root)}</td><td>${p.materialIds.map(id=>link('materials',id,root)).join('、')}</td><td>${esc(p.process)}</td><td>${makerLinks(p)}</td></tr>`).join('');
 byId('steps').innerHTML=data.steps.map((p,i)=>`<article class="step-card"><span>${String(i+1).padStart(2,'0')} / 复原示意</span><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></article>`).join('');
-byId('evidence-list').innerHTML=data.evidence.map(e=>`<article><span>${esc(e.type)}</span><p>${esc(e.text)}</p>${sourceLink(e.source)}</article>`).join('');
+byId('evidence-list').innerHTML=evidenceMarkup(data.evidence,sourceLink);
 byId('evolution-strip').innerHTML=graph.tools.filter(t=>t.lane===tool.lane).sort((a,b)=>graph.eras.indexOf(a.era)-graph.eras.indexOf(b.era)||a.slot-b.slot).map(t=>t.status==='已完成'?`<a href="${esc(path('tools',t.id,root))}">${esc(t.name)}</a>`:`<span class="planned">${esc(t.name)} · 制作中</span>`).join('');
 let model, showLabels=true, selectedId=null;
-function revealRow(button){if(!button)return;const list=byId('part-list'),a=button.getBoundingClientRect(),b=list.getBoundingClientRect();if(a.top<b.top)list.scrollTop+=a.top-b.top;else if(a.bottom>b.bottom)list.scrollTop+=a.bottom-b.bottom}
+function revealRow(button){revealListRow(byId('part-list'),button)}
 function choose(id){
  if(id!==null&&!data.partIds.includes(id))throw new Error(`Part not in tool: ${id}`);
  selectedId=id;document.querySelectorAll('[data-part]').forEach(b=>{const yes=b.dataset.part===id;b.classList.toggle('selected',yes);b.setAttribute('aria-pressed',String(yes))});
  if(id===null){model?.hover(null);byId('part-detail').innerHTML='<p class="muted">点击零件查看详情；点击空白处或按 Esc 取消选择。</p>';model?.select(null);return}
- const p=get('parts',id),previews=materialOf(p).map(m=>`<div class="material-preview"><a href="${esc(path('materials',m.id,root))}"><img src="${esc(root+m.img)}" alt="${esc(m.name)}"></a><div><span class="photo-credit">材料</span><br>${link('materials',m.id,root)}</div></div>`).join('');
+ const p=get('parts',id),previews=materialPreviews(p,root);
  byId('part-detail').innerHTML=`<p class="eyebrow">${esc(p.provenance)}</p><h3>${esc(p.name)}</h3>${previews}<p class="field"><b>怎么做：</b>${esc(p.process)}</p><p class="field"><b>使用工具：</b>${makerLinks(p)}</p><p class="field"><a href="${esc(path('parts',p.id,root))}">查看${esc(p.name)}零件页</a> · ${sourceLink(p.source)}</p>`;
  model?.select(id);revealRow([...document.querySelectorAll('[data-part]')].find(b=>b.dataset.part===id));
 }

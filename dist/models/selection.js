@@ -3,7 +3,7 @@ import {collectSelectionIds,flashOpacity} from '../selection-state.js';
 
 // Inverted back-face shells preserve the original materials. Ghost materials
 // are clones: changing opacity/saturation never mutates shared base materials.
-export function createSelectionController({meshes,camera,controls,childrenOf=()=>[]}) {
+export function createSelectionController({meshes,camera,controls,childrenOf=()=>[],idOf=mesh=>mesh.userData.part}) {
   const outlineSelected=new THREE.MeshBasicMaterial({color:0xd96c00,side:THREE.BackSide,depthWrite:false,transparent:true});
   const outlineHover=new THREE.MeshBasicMaterial({color:0xd96c00,side:THREE.BackSide,depthWrite:false,transparent:true,opacity:.9});
   const ghostCache=new WeakMap();
@@ -29,7 +29,7 @@ export function createSelectionController({meshes,camera,controls,childrenOf=()=
   theme();window.addEventListener('atlas-theme-change',theme);
   function apply() {
     for(const item of items){
-      const id=item.mesh.userData.part,chosen=selectedIds.has(id),hover=hoveredIds.has(id)&&!chosen;
+      const id=idOf(item.mesh),chosen=selectedIds.has(id),hover=hoveredIds.has(id)&&!chosen;
       item.mesh.material=selected && !chosen ? item.ghost : item.original;
       item.mesh.castShadow=item.castShadow && !(selected && !chosen);
       item.outline.visible=Boolean(chosen||hover);
@@ -45,7 +45,7 @@ export function createSelectionController({meshes,camera,controls,childrenOf=()=
   function focus() {
     const box=new THREE.Box3(),tmp=new THREE.Box3();let count=0;
     for(const item of items){
-      if(!selectedIds.has(item.mesh.userData.part))continue;
+      if(!selectedIds.has(idOf(item.mesh)))continue;
       const geometry=item.mesh.geometry;if(!geometry.boundingBox)geometry.computeBoundingBox();
       item.mesh.updateWorldMatrix(true,false);tmp.copy(geometry.boundingBox).applyMatrix4(item.mesh.matrixWorld);box.union(tmp);count++;
     }

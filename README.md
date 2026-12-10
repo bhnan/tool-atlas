@@ -92,3 +92,14 @@ node video/electric-drill/scripts/build-scenes.mjs
 ```
 
 电钻三维传动演示使用网站几何模块生成的 `assets/bevel-view.bundle.js`；修改网站齿轮几何后须按 `video/electric-drill/README.md` 的步骤使用 esbuild 重新生成该 bundle。
+
+### 车床 V 带材料图片
+- 丁苯橡胶与炭黑配混料照片：[Vis M](https://commons.wikimedia.org/wiki/File:Compounded_SBR-carbon_black_masterbatch.jpg)，[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)，使用缩小图；是材料示例，不是特定皮带的实拍。
+- 聚酯缝纫线照片：© Alice Wiegand / [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)（via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:N%C3%A4hgarnrolle.jpg)），使用缩小图；并非工业带线绳实拍。
+- V 带材料采用 [Gates Delta 工业 V 带资料](https://www.gates.com/content/dam/documents-library/brochures/gates-emea-delta-range-brochure-en.pdf)中 SBR 带体及聚酯抗拉线绳作为示例，不代表模型对应某一带型。
+
+- 丁腈橡胶原料照片：[Cjp24，CC BY-SA 3.0](https://commons.wikimedia.org/wiki/File:NBR_balles.jpg)，[许可](https://creativecommons.org/licenses/by-sa/3.0/)；图为原料示例。
+
+- 耐火砖照片：[Richard Webb，CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Fire_bricks_-_geograph.org.uk_-_188503.jpg)，[许可](https://creativecommons.org/licenses/by-sa/2.0/)。
+- 陶瓷纤维保温毯照片：[Achim Hering，CC BY 3.0](https://commons.wikimedia.org/wiki/File:50mm_thick_ceramic_fibre_roll.jpg)，[许可](https://creativecommons.org/licenses/by/3.0/)。
+- 镍铬电热合金示例照片：[Stepan Drunks，CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Nichrome_wire_heating_element.jpg)，[许可](https://creativecommons.org/licenses/by-sa/4.0/)。

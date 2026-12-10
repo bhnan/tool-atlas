@@ -1,4 +1,4 @@
-import {graph,get,partUsers,materialUsers,makerUsers,parentParts,path} from './data/graph.js';
+import {graph,get,partUsers,materialUsers,makerUsers,makerTool,parentParts,path} from './data/graph.js';
 import {esc,icon,top,footer,crumb,link,photoCredit} from './ui.js';
 const root=document.body.dataset.root, kind=document.body.dataset.kind, id=document.body.dataset.id;
 const names={tools:'工具',parts:'零件',materials:'材料',makers:'制作工具'};
@@ -18,7 +18,7 @@ const rows=(values,render)=>values.length?values.map(render).join(''):'<tr><td c
 function list(){
  const items=graph[kind];const title=names[kind];const description={tools:'按功能浏览工具；已完成的条目可进入详情。',parts:'工具由哪些零件组成？从部件出发，了解它们的材料与工艺。',materials:'每一种材料都有自己的来源和用途。',makers:'认识制作零件时使用的工具。'}[kind];
  let content;
- if(kind==='tools') content=[...new Set(items.map(x=>x.lane))].map((lane,i)=>`<div id="${lane==='钻孔'?'drilling':lane==='铣削'?'milling':'lane-'+i}" class="group-title"><h2>${esc(lane)}</h2></div><div class="entity-grid">${items.filter(x=>x.lane===lane).map(x=>card(x,kind)).join('')}</div>`).join('');
+ if(kind==='tools') content=[...new Set(items.map(x=>x.lane))].map((lane,i)=>`<div id="${lane==='钻孔'?'drilling':lane==='铣削'?'milling':lane==='车削'?'turning':lane==='磨削'?'grinding':lane==='热处理'?'heat-treatment':'lane-'+i}" class="group-title"><h2>${esc(lane)}</h2></div><div class="entity-grid">${items.filter(x=>x.lane===lane).map(x=>card(x,kind)).join('')}</div>`).join('');
  else content=`<div class="entity-grid">${items.map(x=>card(x,kind)).join('')}</div>`;
  container.innerHTML=crumb([{name:'首页',href:root},{name:title}])+`<section class="listing"><div class="page-heading"><p class="eyebrow">THE TOOL ATLAS / ${esc(title)}</p><h1>${esc(title)}图鉴</h1><p>${esc(description)}</p></div>${content}</section>`;
 }
@@ -42,6 +42,7 @@ function detail(){
   sections+=`<section><h2>用于</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>零件或工具</th><th>用途</th></tr></thead><tbody>${useRows.length?useRows.join(''):'<tr><td colspan="2" class="muted">当前没有关联条目。</td></tr>'}</tbody></table></div></section>`;
  }
  if(kind==='makers'){
+  const tool=makerTool(id);if(tool)sections+=`<section><h2>完整工具页</h2><p>${link('tools',tool.id,root)}：查看完整结构与交互演示。</p></section>`;
   sections+=`<section><h2>做出什么</h2><p>${esc(item.output)}</p><p class="photo-credit">原理示意 · <a href="${esc(item.source)}" target="_blank" rel="noopener noreferrer">参考资料</a></p></section>`;
   sections+=`<section><h2>用于</h2><div class="table-wrap"><table class="data-table"><thead><tr><th>零件</th><th>用途</th></tr></thead><tbody>${rows(interleaveByTool(makerUsers(id)),p=>`<tr><td>${link('parts',p.id,root)}</td><td>制作或修整该零件 · ${partUsers(p.id).map(t=>link('tools',t.id,root)).join('、')||'未关联工具'}</td></tr>`)}</tbody></table></div></section>`;
  }

@@ -11,12 +11,21 @@ import cnc from './cnc-mill.js';
 import cncParts from './cnc-parts.js';
 import cncMaterials from './cnc-materials.js';
 import cncMakers from './cnc-makers.js';
+import lathe from './manual-lathe.js';
+import latheParts from './manual-lathe-parts.js';
+import latheMaterials from './lathe-materials.js';
+import grinder from './surface-grinder.js';
+import grinderParts from './surface-grinder-parts.js';
+import grinderMaterials from './grinder-materials.js';
+import furnace from './box-furnace.js';
+import furnaceParts from './box-furnace-parts.js';
+import furnaceMaterials from './furnace-materials.js';
 
-const details = { 'hand-drill': hand, 'electric-drill': electric, 'cnc-mill': cnc };
+const details = { 'hand-drill': hand, 'electric-drill': electric, 'cnc-mill': cnc, 'manual-lathe': lathe, 'surface-grinder': grinder, 'box-furnace': furnace };
 const collections = {
   tools: catalog.map(tool => ({...tool, detailData: details[tool.id] || null})),
-  parts: [...parts, ...electricParts, ...cncParts],
-  materials: [...materials, ...electricMaterials, ...cncMaterials],
+  parts: [...parts, ...electricParts, ...cncParts, ...latheParts, ...grinderParts, ...furnaceParts],
+  materials: [...materials, ...electricMaterials, ...cncMaterials, ...latheMaterials, ...grinderMaterials, ...furnaceMaterials],
   makers: [...makers, ...electricMakers, ...cncMakers]
 };
 const safeId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -31,6 +40,7 @@ export function validateGraph(data) {
     }
   }
   const requireId = (kind,id,context) => { if (!maps[kind].has(id)) throw new Error(`${context}: missing ${kind} id ${id}`); };
+  const linkedMakers = new Map();
   for (const tool of data.tools) {
     if (!eras.includes(tool.era)) throw new Error(`${tool.id}: unknown era ${tool.era}`);
     if (!['已完成','下一个','计划中'].includes(tool.status)) throw new Error(`${tool.id}: unknown status`);
@@ -42,6 +52,11 @@ export function validateGraph(data) {
     if (tool.status === '已完成' && !tool.detailData) throw new Error(`${tool.id}: completed tool has no details`);
     if (!tool.detailData) continue;
     if (tool.detailData.id !== tool.id) throw new Error(`${tool.id}: detail id mismatch`);
+    if (tool.detailData.makerId !== undefined) {
+      const makerId=tool.detailData.makerId; requireId('makers',makerId,tool.id);
+      if (linkedMakers.has(makerId)) throw new Error(`${tool.id}: maker already linked by ${linkedMakers.get(makerId)}`);
+      linkedMakers.set(makerId,tool.id);
+    }
     if (!Array.isArray(tool.detailData.partIds) || !Array.isArray(tool.detailData.optionalMaterialIds)) throw new Error(`${tool.id}: missing reference arrays`);
     for (const id of tool.detailData.partIds) { requireId('parts',id,tool.id); const part=maps.parts.get(id); if (!tool.detailData.sources[part.source]) throw new Error(`${tool.id}: missing part source ${part.source}`); }
     for (const id of tool.detailData.optionalMaterialIds) requireId('materials',id,tool.id);
@@ -99,6 +114,7 @@ export function materialUsers(id) {
   return {parts:graph.parts.filter(p=>p.materialIds.includes(id)),optionalTools:graph.tools.filter(t=>t.detailData?.optionalMaterialIds.includes(id))};
 }
 export function makerUsers(id) { get('makers',id); return graph.parts.filter(p=>p.makerIds.includes(id)); }
+export function makerTool(id) { get('makers',id); return graph.tools.find(t=>t.detailData?.makerId===id)||null; }
 export function path(kind,id,root='') {
   get(kind,id);
   return `${root}${kind}/${id}/`;
