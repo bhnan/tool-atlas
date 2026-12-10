@@ -63,3 +63,7 @@ document.getElementById('sources').innerHTML = tools.map(t => `<li><strong>${esc
 function revealHash() { if (!location.hash) return; const card = document.getElementById(decodeURIComponent(location.hash.slice(1))); if (card?.classList.contains('tool-card')) card.scrollIntoView({block:'nearest',inline:'center'}); }
 window.addEventListener('hashchange', revealHash);
 revealHash();
+// Keep each lane name visible while the timeline scrolls horizontally.
+const laneScroller=document.getElementById('map-scroll');
+function syncLaneHeadings(){for(const heading of board.querySelectorAll('.lane-heading'))heading.style.transform=`translateX(${laneScroller.scrollLeft}px)`}
+laneScroller.addEventListener('scroll',syncLaneHeadings,{passive:true});syncLaneHeadings();

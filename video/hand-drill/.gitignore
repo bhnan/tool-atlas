@@ -1,0 +1,9 @@
+# Render outputs and local-only HyperFrames runtime state
+*.mp4
+*.webm
+.hyperframes/
+node_modules/
+
+# Generated website cover from rendered video
+/hand-drill-v2-cover.jpg
+/hand-drill-v3-cover.jpg

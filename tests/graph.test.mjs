@@ -4,7 +4,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {graph,validateGraph,get,partUsers,materialUsers,makerUsers,parentParts,descendantParts,metrics,path} from '../dist/data/graph.js';
 
 test('catalog and static pages have one source of truth',()=>{
- assert.equal(graph.tools.length,8);assert.equal(graph.tools.filter(t=>t.status==='已完成').length,2);
+ assert.equal(graph.tools.length,9);assert.equal(graph.tools.filter(t=>t.status==='已完成').length,3);
  for(const kind of ['parts','materials','makers'])for(const item of graph[kind])assert(existsSync(`dist/${kind}/${item.id}/index.html`));
  for(const tool of graph.tools.filter(t=>t.status==='已完成'))assert(existsSync(`dist/${tool.detail}index.html`));
  assert.equal(path('materials','wood','../../'),'../../materials/wood/');
@@ -25,7 +25,7 @@ test('missing, duplicate and wrong-type references fail loudly',()=>{
  assert.throws(()=>get('materials','missing'));
 });
 test('all produced pages use relative internal paths',()=>{
- for(const f of ['dist/index.html','dist/evolution/index.html','dist/tools/index.html','dist/tools/hand-drill/index.html','dist/tools/electric-drill/index.html',...['parts','materials','makers'].flatMap(kind=>[`dist/${kind}/index.html`,...graph[kind].map(x=>`dist/${kind}/${x.id}/index.html`)])]){
+ for(const f of ['dist/index.html','dist/evolution/index.html','dist/tools/index.html','dist/tools/hand-drill/index.html','dist/tools/electric-drill/index.html','dist/tools/cnc-mill/index.html',...['parts','materials','makers'].flatMap(kind=>[`dist/${kind}/index.html`,...graph[kind].map(x=>`dist/${kind}/${x.id}/index.html`)])]){
   const text=readFileSync(f,'utf8');assert(!/\b(?:src|href)\s*=\s*["']\//i.test(text),f);
  }
 });
@@ -61,4 +61,22 @@ test('electric part descriptions explain function and motor links use the offici
  for(const p of electric){assert(p.desc.length>15,p.id);assert(!p.desc.includes('是本电钻教学模型的组成部分'),p.id)}
  assert(graph.tools.find(t=>t.id==='electric-drill').detailData.sources.motor.url.startsWith('https://www.energy.gov/'));
  assert(get('makers','coil-winder').source.startsWith('https://www.energy.gov/'));
+});
+
+test('CNC mill has an independent milling lane, valid complete references and shared uses',()=>{
+ const tool=get('tools','cnc-mill');assert.equal(tool.lane,'铣削');assert.equal(tool.era,'现代');assert.equal(tool.from,null);assert.equal(tool.status,'已完成');assert.equal(metrics(tool.id).partTypes,22);
+ assert.equal(get('parts','cnc-ball-screw').quantity,3);assert.equal(get('parts','cnc-ball-nut').quantity,3);assert.equal(get('parts','cnc-screw-support').quantity,6);assert.equal(get('parts','cnc-servo-motor').quantity,3);
+ const matUsers=new Set(materialUsers('steel').parts.flatMap(p=>partUsers(p.id).map(t=>t.id))),makerUsersSet=new Set(makerUsers('lathe').flatMap(p=>partUsers(p.id).map(t=>t.id)));
+ for(const id of ['electric-drill','cnc-mill']){assert(matUsers.has(id));assert(makerUsersSet.has(id))}
+ for(const p of descendantParts(tool.id)){assert(p.desc.length>15,p.id);assert(tool.detailData.sources[p.source],p.id)}
+ const copy=structuredClone(graph);copy.tools.find(t=>t.id==='cnc-mill').detailData.partIds.push('cnc-missing');assert.throws(()=>validateGraph(copy),/missing parts/);
+ const sources=structuredClone(graph);sources.parts.find(p=>p.id==='cnc-frame').source='no-source';assert.throws(()=>validateGraph(sources),/missing part source/);
+});
+
+test('shared industrial descriptions are tool-neutral and CNC icons exist without drill housing or gear substitutions',()=>{
+ for(const id of ['steel','copper','silicon-steel','engineering-plastic'])assert.doesNotMatch(`${get('materials',id).origin} ${get('materials',id).desc}`,/本模型|电钻|数控铣床/,id);
+ for(const id of ['lathe','heat-treatment-furnace','coil-winder','stamping-press','injection-molding-machine'])assert.doesNotMatch(`${get('makers',id).desc} ${get('makers',id).output}`,/本模型|电钻|数控铣床/,id);
+ const svg=readFileSync('dist/icons/encyclopedia.svg','utf8');
+ for(const id of get('tools','cnc-mill').detailData.partIds){const part=get('parts',id);assert.ok(svg.includes(`id="${part.icon}"`),`${id}: missing ${part.icon}`);assert.notEqual(part.icon,'electric-housing');}
+ for(const id of ['cnc-timing-belt','cnc-pulley'])assert.notEqual(get('parts',id).icon,'electric-gear');
 });

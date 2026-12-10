@@ -1,0 +1,11 @@
+import {writeFile} from 'node:fs/promises';
+import {metrics,descendantParts} from '../../../dist/data/graph.js';
+import detail from '../../../dist/data/electric-drill.js';
+import {copy} from '../story.mjs';
+for(const [id,item] of Object.entries(copy))if(!item.sourceIds?.length||item.sourceIds.some(source=>!detail.sources[source]))throw new Error(`Missing source ID for ${id}`);
+const tool=metrics('electric-drill');
+const leaves=descendantParts('electric-drill').filter(p=>!(p.childPartIds||[]).length).map(({id,name,quantity,source})=>({id,name,quantity,source}));
+if(leaves.length!==tool.partTypes)throw new Error('Leaf part count mismatch');
+const json=JSON.stringify({copy,values:{tool},parts:leaves},null,2).replace(/</g,'\\u003c');
+await writeFile(new URL('../assets/data.generated.js',import.meta.url),`// Generated from the electric-drill story and validated atlas graph.\nwindow.ATLAS_DATA = ${json};\n`);
+console.log('Electric drill:',tool.partTypes,'part types,',tool.materialTypes,'materials,',tool.makerTypes,'makers.');

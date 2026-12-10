@@ -58,7 +58,37 @@ GitHub Pages 项目站运行在 `/tool-atlas/` 子路径下。要本地模拟，
 | `graphite.jpg` | Karelj | [公有领域](https://commons.wikimedia.org/wiki/File:Grafit_1.jpg) | [Graphite](https://commons.wikimedia.org/wiki/File:Grafit_1.jpg) |
 | `steel.jpg` | Alister 77 | [公有领域](https://commons.wikimedia.org/wiki/File:Assorted_bar_stock.jpg) | [Assorted bar stock](https://commons.wikimedia.org/wiki/File:Assorted_bar_stock.jpg)；混合金属棒材 |
 | `pvc-insulation.jpg` | Hafiz n | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [3 core cable](https://commons.wikimedia.org/wiki/File:3.core.cable.JPG) |
+| `gray-cast-iron.jpg` | Perlit86 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | [Cast iron grey](https://commons.wikimedia.org/wiki/File:Cast_iron_grey.jpg)；灰铸铁显微组织示意 |
+| `polyurethane.jpg` | Luigi Chiesa | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Chips TPU con eurocent](https://commons.wikimedia.org/wiki/File:Chips_TPU_con_eurocent.jpg)；TPU 颗粒示意 |
 
 `flint.jpg`、`fiber.jpg` 和 `birch.jpg` 是缩小后的版本；`wood.jpg` 使用来源提供的原尺寸。照片和图标的页面显示可能裁切。Three.js 通过 CDN 加载，见两种工具详情页 import map。
 
 `.github/workflows/pages.yml` 将 `dist/` 发布到 GitHub Pages。发布应先完成数据校验、浏览器检查及审阅；本轮等待审阅后再推送。
+
+
+## 数控铣床模型说明
+
+新增的立式数控铣床为教学示意：一体式 C 形床身、X/Y/Z 十字滑台与 Z 轴主轴箱；省略防护罩和自动换刀装置。导程 10 mm/转、同步带轮 18:27 及尺寸均是示意。加工动画只画槽迹，不模拟切削或安全操作。工件和立铣刀是道具，不计入 22 类零件或未展开组件。新增照片已经缩小，署名和许可见上表与材料页。
+
+
+## 工具介绍视频
+
+手捻钻和电钻的已审核 1080p 无声视频与封面保存在 `dist/videos/`；页面以浏览器原生播放器加载，手动播放、不自动播放。视频源放在 `video/shared/`、`video/hand-drill/` 和 `video/electric-drill/`。字体 Noto Sans SC、IBM Plex Mono 均为 SIL OFL 1.1，字体文件及各自许可保存在 `video/shared/assets/fonts/`；共享资源复制到项目内的副本由 `.gitignore` 忽略。GSAP 3.15.0 运行时不入库，许可说明见 `video/shared/assets/vendor/gsap-license.txt`；three.js 及许可见电钻视频项目的 `assets/vendor/`。
+
+要重新渲染，在仓库根目录运行下面的命令；需要 Node.js 22+、FFmpeg 和可由 HyperFrames 使用的 Chromium。渲染结果放在视频项目目录，由 `.gitignore` 忽略；发布前另行审核并更新 `dist/videos/`。
+
+```sh
+# 安装并准备被忽略的 GSAP 运行时；首次检出后执行一次
+npm install --prefix video/shared --no-save --no-package-lock --ignore-scripts gsap@3.15.0
+cp video/shared/node_modules/gsap/dist/gsap.min.js video/shared/assets/vendor/gsap.min.js
+node video/shared/sync.mjs video/hand-drill
+node video/shared/sync.mjs video/electric-drill
+node video/hand-drill/scripts/build-data.mjs
+node video/hand-drill/scripts/build-scenes.mjs
+node video/electric-drill/scripts/build-data.mjs
+node video/electric-drill/scripts/build-scenes.mjs
+(cd video/hand-drill && npm run render -- --output hand-drill-render.mp4)
+(cd video/electric-drill && npm run render -- --output electric-drill-render.mp4)
+```
+
+电钻三维传动演示使用网站几何模块生成的 `assets/bevel-view.bundle.js`；修改网站齿轮几何后须按 `video/electric-drill/README.md` 的步骤使用 esbuild 重新生成该 bundle。

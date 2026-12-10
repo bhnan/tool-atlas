@@ -1,0 +1,21 @@
+# Local HyperFrames state, previews and renders: only dist/videos is published.
+/video/*/.hyperframes/
+/video/*/node_modules/
+/video/**/*.mp4
+/video/**/*.webm
+/video/**/*-cover.jpg
+
+# Copies recreated by video/shared/sync.mjs from the committed shared source.
+/video/hand-drill/assets/fonts/
+/video/electric-drill/assets/fonts/
+/video/hand-drill/assets/common.js
+/video/electric-drill/assets/common.js
+/video/hand-drill/assets/styles.css
+/video/electric-drill/assets/styles.css
+/video/hand-drill/assets/vendor/gsap.min.js
+/video/electric-drill/assets/vendor/gsap.min.js
+/video/hand-drill/assets/vendor/gsap-license.txt
+/video/electric-drill/assets/vendor/gsap-license.txt
+# Third-party GSAP runtime is fetched at the version below, not committed.
+/video/shared/assets/vendor/gsap.min.js
+/video/shared/node_modules/

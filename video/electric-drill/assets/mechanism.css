@@ -1,0 +1,14 @@
+.m-cover{position:absolute;left:200px;top:320px}.m-cover .title{font-size:155px}.m-cover-art{position:absolute;left:1050px;top:210px;width:760px;height:600px}.m-note{position:absolute;right:150px;bottom:120px;color:#5c574d;font-size:21px}.m-head{position:absolute;left:125px;top:65px;color:#d96c00;font:700 20px AtlasMono,AtlasSans,monospace}.m-chain{position:absolute;left:240px;right:240px;top:215px;text-align:center;font-weight:900;font-size:45px}.m-side{position:absolute;left:200px;top:275px;width:1500px;height:610px}.m-side svg{width:100%;height:100%;overflow:visible}.m-brush{position:absolute;left:230px;right:230px;bottom:155px;font-size:34px;font-weight:800;text-align:center}.m-gear-main{position:absolute;left:120px;right:120px;top:130px;height:720px}.m-gear-main svg{width:100%;height:100%;overflow:visible}.m-gear-label{position:absolute;left:920px;top:260px;font-size:58px;font-weight:900}.m-gear-sub{position:absolute;left:875px;top:385px;width:800px;font-size:42px;font-weight:850;line-height:1.55}.m-ratio{position:absolute;left:820px;top:350px;width:800px;font-size:46px;font-weight:900;line-height:1.5;color:#d96c00}.m-side-label{position:absolute;left:220px;top:195px;font-size:38px;font-weight:900}.m-chuck-art{position:absolute;left:120px;top:200px;width:1300px;height:650px}.m-chuck-art svg{width:100%;height:100%;overflow:visible}.m-chuck-labels{position:absolute;right:170px;top:300px;font-size:42px;font-weight:900;line-height:2.1}.m-chuck-labels span{display:block}.m-finish-art{position:absolute;left:300px;top:170px;width:1280px;height:780px}.m-finish-art svg{width:100%;height:100%}
+#m31,#m32{left:120px;right:auto;width:1000px}
+#m33{left:160px;right:auto;width:1500px}
+.m-side-label{left:220px;top:830px;font-size:34px}
+.m-formula{position:absolute;left:900px;top:525px;font-size:32px;font-weight:800;color:#5c574d}
+
+.m-chain{z-index:2;top:120px;background:#f6f6ef;padding:8px 12px}
+
+.m04-front{position:absolute;right:95px;top:45px;width:190px!important;height:190px!important}
+
+#m04-bevel-canvas{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+
+#m33-drive-canvas{width:1500px;height:720px;filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+.m-axis-label{position:absolute;padding:6px 12px;background:rgba(246,246,239,.92);border:2px solid #d96c00;color:#171410;font-size:26px;font-weight:900;white-space:nowrap}

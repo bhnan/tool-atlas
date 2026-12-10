@@ -1,0 +1,4 @@
+export default [
+ {id:'gray-cast-iron',name:'灰铸铁',era:'现代（材料示例）',origin:'灰铸铁是凝固后含片状石墨的铁碳合金，可铸成机床结构件；实际牌号与结构因产品而异。',originSource:'https://nvlpubs.nist.gov/nistpubs/jres/13/jresv13n4p573_A2b.pdf',desc:'本模型用灰铸铁示意床身、床鞍、工作台和主轴箱等铸件。',img:'images/gray-cast-iron.jpg',author:'Perlit86',license:'CC BY 4.0',licenseUrl:'https://creativecommons.org/licenses/by/4.0/',imageUrl:'https://commons.wikimedia.org/wiki/File:Cast_iron_grey.jpg',imageNote:'照片为灰铸铁显微组织，不是铸件外观；已缩小。'},
+ {id:'polyurethane',name:'聚氨酯（TPU 示例）',era:'现代（材料示例）',origin:'聚氨酯由多元醇与异氰酸酯等原料反应制成；TPU 是可热加工的一类聚氨酯。',originSource:'https://plastics-rubber.basf.com/global/en/performance_polymers/products/elastollan',desc:'本模型以 TPU 与钢丝示意同步带；不同产品的带体和增强材料会不同。',img:'images/polyurethane.jpg',author:'Luigi Chiesa',license:'CC BY-SA 3.0',licenseUrl:'https://creativecommons.org/licenses/by-sa/3.0/',imageUrl:'https://commons.wikimedia.org/wiki/File:Chips_TPU_con_eurocent.jpg',imageNote:'照片是 TPU 颗粒示例，不是本模型同步带原料实拍；已缩小。'}
+];

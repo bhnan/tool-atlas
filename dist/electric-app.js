@@ -60,6 +60,6 @@ try{const {mountModel}=await import('./models/electric-drill.js');model=mountMod
 choose(null);
 let expanded=false;byId('explode').addEventListener('click',()=>{expanded=!expanded;byId('explode').textContent=expanded?'装回':'拆开';model?.explode(expanded)});byId('reset-view').addEventListener('click',()=>{choose(null);model?.resetView()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')choose(null)});
-byId('trigger').addEventListener('input',e=>{const n=Number(e.target.value);model?.setSpeed(n/100);byId('speed-text').textContent=`电机 ${n} · 卡盘 ${(n/4).toFixed(1)}（相对转速示意，4∶1）`});
+byId('trigger').addEventListener('input',e=>{const n=Number(e.target.value);model?.setSpeed(n/100);byId('speed-text').textContent=`电机 ${n} · 中间轴 ${(n/4).toFixed(1)} · 卡盘 ${(n/12).toFixed(1)}（齿数 8/32、10/30，转速和齿数均为示意）`});
 byId('key').addEventListener('input',e=>{const n=Number(e.target.value);model?.setGrip(n/100);byId('key-text').textContent=n===100?'三爪夹紧（示意）':`三爪收拢 ${n}%`});
 if(!model)for(const id of ['explode','reset-view','trigger','key','toggle-callouts'])byId(id).disabled=true;

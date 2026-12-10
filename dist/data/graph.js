@@ -7,13 +7,17 @@ import electricMakers from './electric-makers.js';
 import parts from './parts.js';
 import materials from './materials.js';
 import electricMaterials from './electric-materials.js';
+import cnc from './cnc-mill.js';
+import cncParts from './cnc-parts.js';
+import cncMaterials from './cnc-materials.js';
+import cncMakers from './cnc-makers.js';
 
-const details = { 'hand-drill': hand, 'electric-drill': electric };
+const details = { 'hand-drill': hand, 'electric-drill': electric, 'cnc-mill': cnc };
 const collections = {
   tools: catalog.map(tool => ({...tool, detailData: details[tool.id] || null})),
-  parts: [...parts, ...electricParts],
-  materials: [...materials, ...electricMaterials],
-  makers: [...makers, ...electricMakers]
+  parts: [...parts, ...electricParts, ...cncParts],
+  materials: [...materials, ...electricMaterials, ...cncMaterials],
+  makers: [...makers, ...electricMakers, ...cncMakers]
 };
 const safeId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function validateGraph(data) {

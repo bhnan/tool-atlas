@@ -1,0 +1,6 @@
+/* Tool introductions: local media, native controls, no autoplay. */
+.intro-video{max-width:840px;margin:28px 0 32px;padding-top:18px;border-top:1px solid var(--line)}
+.intro-video h2{margin:0 0 12px;font-size:21px;line-height:1.4}
+.intro-video video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:var(--surface)}
+.intro-video .video-meta{margin:8px 0 0;color:var(--tertiary);font:12px/1.6 var(--mono)}
+@media(max-width:520px){.intro-video{margin:22px 0 26px}.intro-video h2{font-size:19px}}

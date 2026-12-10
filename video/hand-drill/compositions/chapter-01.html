@@ -1,0 +1,11 @@
+<template>
+<style>#chapter-01{position:absolute;inset:0}</style>
+<div id="chapter-01" class="scene" data-composition-id="chapter-01" data-width="1920" data-height="1080">
+<div class="stage"><div class="simple-step"><b>1</b><span>/ 3</span></div><div class="simple-parts"><div class="simple-item pop" id="h01-branch"><svg class="sticker" viewBox="0 0 180 430"><use href="assets/stickers.svg#shaft"></use></svg><p data-copy="branch"></p></div><div class="simple-item pop" id="h01-cord"><svg class="sticker" viewBox="0 0 220 190"><use href="assets/stickers.svg#binding"></use></svg><p data-copy="cord"></p></div><div class="simple-item pop" id="h01-flint"><svg class="sticker" viewBox="0 0 190 270"><use href="assets/stickers.svg#flint-tip"></use></svg><p data-copy="flint"></p></div></div><div class="simple-note" data-copy="note"></div></div><div class="footer"><div class="brand" data-copy="brand"></div><div class="progress" aria-label="章节进度"><span class="dot ">00</span><span class="connector"></span><span class="dot active">01</span><span class="connector"></span><span class="dot ">02</span><span class="connector"></span><span class="dot ">03</span><i class="progress-runner"></i></div></div>
+</div>
+<script>
+(()=>{const scene=document.querySelector('#chapter-01');window.ATLAS.fill(scene);window.ATLAS_READY.then(()=>{const tl=gsap.timeline({paused:true});
+ATLAS.pop(tl,'#h01-branch',.15,.4);ATLAS.pop(tl,'#h01-cord',.75,.4);ATLAS.pop(tl,'#h01-flint',1.35,.4);ATLAS.emphasize(tl,['#h01-branch','#h01-cord','#h01-flint'],2,.25);
+ATLAS.sceneMotion(tl,scene,1,3);window.__timelines['chapter-01']=tl;});})();
+</script>
+</template>
