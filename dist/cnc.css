@@ -1,2 +1,58 @@
-.cnc-explorer .cnc-controls{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px}.cnc-explorer .cnc-controls .control{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px}.cnc-explorer .cnc-controls label{display:grid;min-width:160px;gap:4px}.cnc-explorer .cnc-controls label span{font-size:12px}.cnc-explorer .cnc-axis input{min-width:100px;flex:1}.cnc-explorer .cnc-axis output{min-width:60px;text-align:right;font-size:13px}.cnc-status{grid-column:1/-1;margin:0;padding:8px 4px;font-size:13px;color:var(--muted,#5c574d)}.cnc-status.error{color:#b33}.cnc-explorer .panel .part-list{max-height:360px;overflow:auto}@media(max-width:800px){.cnc-explorer .cnc-controls{grid-column:1;grid-row:2;grid-template-columns:1fr}.cnc-explorer .panel{grid-column:1;grid-row:3}.cnc-explorer .cnc-controls label{min-width:125px}}
-.cnc-explorer .stage{height:594px;align-self:start}@media(max-width:800px){.cnc-explorer .stage{height:500px}}
+/* CNC-only layout: overview, interactive workspace, then reference details. */
+.cnc-page .tool-overview{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:40px;align-items:start}
+.cnc-page .tool-overview>div{min-width:0}
+.cnc-page .cnc-info{position:static;align-self:start;margin-top:12px}
+.cnc-page .cnc-info .info-art{height:92px;aspect-ratio:auto;justify-items:start}
+.cnc-page .cnc-info .info-art svg{width:85px;height:85px}
+.cnc-page .cnc-intro-links{display:flex;gap:12px 24px;flex-wrap:wrap;margin:0 0 12px;font:12px/1.8 var(--mono)}
+.cnc-page .cnc-intro-links a{text-decoration-thickness:1px;text-underline-offset:4px}
+.cnc-page .cnc-reading{padding-top:28px;min-width:0}
+.cnc-page .cnc-reading .tool-section:first-child{margin-top:0}
+.cnc-page .cnc-how .steps-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.cnc-page .cnc-how .step-card p{font-size:14px;line-height:1.75}
+.cnc-page .cnc-section-lede{font-size:14px;color:var(--secondary)}
+.cnc-page .cnc-recipes-toggle{margin-top:14px;background:transparent;border:1px solid var(--line);border-radius:2px;color:var(--ink);font:13px/1.5 var(--mono);padding:10px 14px;cursor:pointer}
+.cnc-page .cnc-recipes-toggle:hover,.cnc-page .cnc-recipes-toggle:focus-visible{border-color:var(--accent);color:var(--accent)}
+.cnc-page .data-table tr[hidden]{display:none}
+.cnc-page .cnc-explorer{grid-template-columns:minmax(0,1.8fr) minmax(220px,.8fr);min-height:0;align-items:start}
+.cnc-page .cnc-explorer .stage{grid-column:1;grid-row:1;height:450px;min-height:0;align-self:start}
+.cnc-page .cnc-explorer .panel{grid-column:2;grid-row:1/3;min-width:0;align-self:stretch;padding:16px}
+.cnc-page .cnc-explorer .panel .part-list{max-height:250px;overflow:auto}
+.cnc-page .cnc-explorer .part-list button{padding:10px 8px;gap:9px}
+.cnc-page .cnc-explorer .detail{padding:14px 2px}
+.cnc-page .cnc-explorer .cnc-controls{grid-column:1;grid-row:2;display:grid;gap:10px;padding:12px;border-top:1px solid var(--line);min-width:0}
+.cnc-control-row{display:flex;align-items:flex-start;gap:10px;min-width:0}
+.cnc-control-label{font:12px/34px var(--mono);color:var(--secondary);flex:0 0 32px}
+.cnc-button-group{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.cnc-button-group button{border:1px solid var(--line);border-radius:2px;background:transparent;color:var(--ink);font:12px/1.4 var(--mono);padding:7px 10px;min-height:34px;cursor:pointer;white-space:nowrap}
+.cnc-button-group button:hover,.cnc-button-group button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.cnc-button-group .cnc-primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.cnc-button-group button:disabled{opacity:.5;cursor:not-allowed}
+.cnc-axes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid var(--line-soft);padding-top:9px}
+.cnc-axis{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:5px;align-items:center;min-width:0}
+.cnc-axis label{color:var(--ink);font:700 12px/1.4 var(--mono)}
+.cnc-axis label span{display:block;color:var(--secondary);font:10px/1.4 var(--mono);white-space:nowrap}
+.cnc-axis input{width:100%;min-width:0;accent-color:var(--accent)}
+.cnc-axis output{color:var(--secondary);font:11px/1.4 var(--mono);white-space:nowrap}
+.cnc-status{margin:0;color:var(--secondary);font:11px/1.5 var(--mono)}
+.cnc-status.error{color:#b33}
+@media(max-width:800px){
+ .cnc-page .tool-overview{display:flex;flex-direction:column;gap:8px}
+ .cnc-page .tool-overview>div{display:contents}
+ .cnc-page .cnc-info{order:1;width:100%}
+ .cnc-page .tool-overview .intro-video{order:2;width:100%}
+ .cnc-page .cnc-intro-links{order:3}
+ .cnc-page .cnc-info dl{grid-template-columns:48px minmax(0,1fr) 48px minmax(0,1fr);column-gap:8px}
+ .cnc-page .cnc-info .photo-credit{display:none}
+ .cnc-page .cnc-info{margin:0 0 10px}
+ .cnc-page .cnc-info .info-art{display:none}
+ .cnc-page .cnc-how .steps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cnc-page .cnc-explorer{grid-template-columns:1fr}
+ .cnc-page .cnc-explorer .stage{grid-column:1;grid-row:1;height:340px}
+ .cnc-page .cnc-explorer .cnc-controls{grid-column:1;grid-row:2}
+ .cnc-page .cnc-explorer .panel{grid-column:1;grid-row:3;border-left:0;border-top:1px solid var(--line)}
+ .cnc-axes{grid-template-columns:1fr;gap:5px}
+ .cnc-axis label{min-width:90px}.cnc-axis label span{display:inline;margin-left:4px}
+ .cnc-button-group button{min-height:38px;padding:8px 9px}
+}
+@media(max-width:480px){.cnc-page .cnc-how .steps-grid{grid-template-columns:1fr}.cnc-page .cnc-explorer .stage{height:310px}.cnc-page .cnc-explorer .cnc-controls{padding:10px;gap:8px}}
