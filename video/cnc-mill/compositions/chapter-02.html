@@ -1,0 +1,11 @@
+<template>
+<style>#chapter-02{position:absolute;inset:0}</style>
+<div id="chapter-02" class="scene" data-composition-id="chapter-02" data-width="1920" data-height="1080">
+<div class="stage"><div class="cnc-step">2 / 5</div><div class="cnc-copy"><h2 class="title" data-copy="axis"></h2><p class="cnc-line" data-copy="axisChain"></p><p class="cnc-caption" data-copy="axisCaption"></p></div><div class="cnc-axis-label" id="axis-x" data-copy="axisX"></div><div class="cnc-axis-label" id="axis-y" data-copy="axisY"></div><div class="cnc-axis-label" id="axis-z" data-copy="axisZ"></div><div class="cnc-note" data-copy="note"></div></div><div class="footer"><div class="brand" data-copy="brand"></div><div class="progress" aria-label="章节进度"><span class="dot ">00</span><span class="connector"></span><span class="dot ">01</span><span class="connector"></span><span class="dot active">02</span><span class="connector"></span><span class="dot ">03</span><span class="connector"></span><span class="dot ">04</span><span class="connector"></span><span class="dot ">05</span><i class="progress-runner"></i></div></div>
+</div>
+<script>
+(()=>{const scene=document.querySelector('#chapter-02');window.ATLAS.fill(scene);window.ATLAS_READY.then(()=>{const tl=gsap.timeline({paused:true});
+ATLAS.pop(tl,scene.querySelector('.cnc-copy'),.1,.5);for(const [id,t] of [['axis-x',5.7],['axis-y',7.1],['axis-z',8.55]]){tl.fromTo('#'+id,{opacity:0},{opacity:1,duration:.2},t);tl.to('#'+id,{opacity:0,duration:.2},t+1.1)}
+ATLAS.sceneMotion(tl,scene,2,10);window.__timelines['chapter-02']=tl;});})();
+</script>
+</template>

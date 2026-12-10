@@ -1,0 +1,11 @@
+<template>
+<style>#chapter-01{position:absolute;inset:0}</style>
+<div id="chapter-01" class="scene" data-composition-id="chapter-01" data-width="1920" data-height="1080">
+<div class="stage"><div class="cnc-step">1 / 5</div><div class="cnc-copy"><h2 class="title" data-copy="assembly"></h2></div><div class="cnc-label" id="assembly-0"><span data-copy="part1"></span><br><span data-copy="part1detail"></span></div><div class="cnc-label" id="assembly-1" data-copy="part2"></div><div class="cnc-label" id="assembly-2" data-copy="part3"></div><div class="cnc-label" id="assembly-3" data-copy="part4"></div><div class="cnc-label" id="assembly-4" data-copy="part5"></div><div class="cnc-note" data-copy="note"></div></div><div class="footer"><div class="brand" data-copy="brand"></div><div class="progress" aria-label="章节进度"><span class="dot ">00</span><span class="connector"></span><span class="dot active">01</span><span class="connector"></span><span class="dot ">02</span><span class="connector"></span><span class="dot ">03</span><span class="connector"></span><span class="dot ">04</span><span class="connector"></span><span class="dot ">05</span><i class="progress-runner"></i></div></div>
+</div>
+<script>
+(()=>{const scene=document.querySelector('#chapter-01');window.ATLAS.fill(scene);window.ATLAS_READY.then(()=>{const tl=gsap.timeline({paused:true});
+tl.fromTo('#assembly-0',{opacity:0,y:20,scale:.9},{opacity:1,y:0,scale:1,duration:.35,ease:'back.out(1.4)'},0.1);tl.to('#assembly-0',{opacity:0,duration:.2},2.4);tl.fromTo('#assembly-1',{opacity:0,y:20,scale:.9},{opacity:1,y:0,scale:1,duration:.35,ease:'back.out(1.4)'},2.7);tl.to('#assembly-1',{opacity:0,duration:.2},4.1);tl.fromTo('#assembly-2',{opacity:0,y:20,scale:.9},{opacity:1,y:0,scale:1,duration:.35,ease:'back.out(1.4)'},4.3999999999999995);tl.to('#assembly-2',{opacity:0,duration:.2},5.8);tl.fromTo('#assembly-3',{opacity:0,y:20,scale:.9},{opacity:1,y:0,scale:1,duration:.35,ease:'back.out(1.4)'},6.1);tl.to('#assembly-3',{opacity:0,duration:.2},7.5);tl.fromTo('#assembly-4',{opacity:0,y:20,scale:.9},{opacity:1,y:0,scale:1,duration:.35,ease:'back.out(1.4)'},7.8);
+ATLAS.sceneMotion(tl,scene,1,10);window.__timelines['chapter-01']=tl;});})();
+</script>
+</template>

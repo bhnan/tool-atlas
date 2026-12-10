@@ -1,0 +1,8 @@
+*.mp4
+*.webm
+.hyperframes/
+node_modules/
+/scripts/site-cnc.instrumented.mjs
+/assets/cnc-adapter.bundle.js
+
+/scripts/adapter-entry.generated.mjs

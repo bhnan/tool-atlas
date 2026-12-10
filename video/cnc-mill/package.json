@@ -1,0 +1,1 @@
+{"name":"cnc-mill-video","private":true,"type":"module","scripts":{"check":"npx --yes hyperframes@0.10.27 check","render":"npx --yes hyperframes@0.10.27 render"}}

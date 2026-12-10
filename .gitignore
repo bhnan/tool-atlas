@@ -19,3 +19,10 @@
 # Third-party GSAP runtime is fetched at the version below, not committed.
 /video/shared/assets/vendor/gsap.min.js
 /video/shared/node_modules/
+
+# CNC copies are rebuilt from shared sources; keep third-party runtime local.
+/video/cnc-mill/assets/fonts/
+/video/cnc-mill/assets/common.js
+/video/cnc-mill/assets/styles.css
+/video/cnc-mill/assets/vendor/gsap.min.js
+/video/cnc-mill/assets/vendor/gsap-license.txt

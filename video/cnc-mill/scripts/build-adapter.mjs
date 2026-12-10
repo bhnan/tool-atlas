@@ -1,0 +1,21 @@
+import {readFile,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {resolve} from 'node:path';
+const source=resolve('../../dist/models/cnc-mill.js');let code=await readFile(source,'utf8');
+const digest=createHash('sha256').update(code).digest('hex');
+function replaceOnce(before,after){const i=code.indexOf(before);if(i<0||code.indexOf(before,i+before.length)>=0)throw Error(`Website model pattern missing/ambiguous: ${before.slice(0,90)}`);code=code.slice(0,i)+after+code.slice(i+before.length)}
+replaceOnce("import * as THREE from 'three';", "import * as THREE from '../../electric-drill/assets/vendor/three.module.js';");
+replaceOnce("import {OrbitControls} from 'three/addons/controls/OrbitControls.js';", "class OrbitControls {constructor(camera){this.target=new THREE.Vector3()} update(){} dispose(){}};");
+replaceOnce("import {createSelectionController} from './selection.js';", "function createSelectionController(){return {selected:null,select(){},hover(){},update(){},returnTo(){}}};");
+replaceOnce("from './cnc-kinematics.js'", "from '../../../dist/models/cnc-kinematics.js'");
+replaceOnce('return {rotor,coupling,motorRotor,motorSkin};','return {base,rotor,coupling,motorRotor,motorSkin};');
+const api=await readFile('scripts/video-api.fragment.js','utf8');replaceOnce(' return {setAxis,begin,stop,setCutaway,setReleased,',`${api}\n return {videoFrame,setAxis,begin,stop,setCutaway,setReleased,`);
+code=code.replaceAll('requestAnimationFrame(render);','').replaceAll('performance.now()','0');
+await writeFile('scripts/site-cnc.instrumented.mjs',`// Derived from dist/models/cnc-mill.js SHA-256 ${digest}; do not edit.\n`+code);
+await writeFile('scripts/adapter-entry.generated.mjs',"import {mountModel} from './site-cnc.instrumented.mjs';\nwindow.createAtlasMillView=(viewport)=>{const model=mountModel({viewport});return {draw:t=>model.videoFrame(t),dispose:()=>model.dispose()}};\n");
+const bin=process.env.ESBUILD_BIN||'esbuild';
+const child=spawnSync(bin,[resolve('scripts/adapter-entry.generated.mjs'),'--bundle','--format=iife','--minify',`--outfile=${resolve('assets/cnc-adapter.bundle.js')}`],{stdio:'inherit'});if(child.status!==0)throw Error('esbuild failed');
+let bundle=await readFile('assets/cnc-adapter.bundle.js','utf8');bundle=bundle.replaceAll('Math.random','atlasSeededRandom').replaceAll('.requestAnimationFrame','.atlasFrameLoopDisabled').replaceAll('.cancelAnimationFrame','.atlasFrameLoopCancelDisabled');
+await writeFile('assets/cnc-adapter.bundle.js',`// Deterministic seek adapter from website geometry ${digest}\nvar atlasSeed=0x4a7c159e;function atlasSeededRandom(){atlasSeed=(1664525*atlasSeed+1013904223)>>>0;return atlasSeed/4294967296}\n`+bundle);
+console.log('Website model SHA-256',digest);
