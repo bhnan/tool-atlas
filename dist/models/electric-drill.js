@@ -55,12 +55,13 @@ export function mountModel({viewport,onSelect=()=>{},onHover=()=>{},onMarkers=()
  cylinder('armature-core',.034,.034,.56,mats.dark,-.14,mainY,0);
  cylinder('spindle',.045,.045,1.24,mats.steel,1.02,mainY,0);
  cylinder('bearing',.10,.10,.10,mats.dark,.57,mainY,0);cylinder('bearing',.10,.10,.10,mats.dark,1.35,mainY,0);
- const chuck=new THREE.Group();world.add(chuck);chuck.position.set(1.78,.1,0);
+ const chuck=new THREE.Group();world.add(chuck);chuck.position.set(1.95,.1,0);
  cylinder('chuck-body',.31,.31,.80,mats.steel,0,0,0,chuck);
  // Key guide: an open annular sleeve attached to the body, aligned with
  // the radial key axis. It is a visible teaching socket, not a machined bore.
- box('chuck-body',.32,.06,.10,mats.steel,-.29,.20,0,chuck);
- const keyGuide=add('chuck-body',new THREE.TorusGeometry(.075,.025,12,32),mats.steel,chuck);keyGuide.rotation.x=Math.PI/2;keyGuide.position.set(CHUCK.apexOffsetX,.20,0);
+ box('chuck-body',.32,.06,.10,mats.steel,-.29,.30,0,chuck);
+ const keyGuide=add('chuck-body',new THREE.TorusGeometry(.075,.025,12,32),mats.steel,chuck);keyGuide.rotation.x=Math.PI/2;keyGuide.position.set(CHUCK.apexOffsetX,.33,0);
+ const keySocket=add('chuck-body',new THREE.CircleGeometry(.050,24),mats.dark,chuck);keySocket.rotation.x=-Math.PI/2;keySocket.position.set(CHUCK.apexOffsetX,.331,0);
  const chuckRing=new THREE.Group();chuck.add(chuckRing);chuckRing.position.x=CHUCK.apexOffsetX;
  function bevelMesh(teeth,mateTeeth,id,orientation,parent){
   const g=bevelGeometry(teeth,mateTeeth,CHUCK.module,CHUCK.faceWidth),geo=new THREE.BufferGeometry();
@@ -104,5 +105,5 @@ export function mountModel({viewport,onSelect=()=>{},onHover=()=>{},onMarkers=()
  const observer=new ResizeObserver(()=>{let w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});observer.observe(viewport);
  function render(now){requestAnimationFrame(render);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;opening+=(Number(expanded)-opening)*Math.min(1,dt*5);left.position.z=-.32-opening*1.05;right.position.z=.05+opening*1.3;right.position.y=-opening*.55;mats.shell.transparent=opening>.01;mats.shell.opacity=1-opening*.78;mats.shell.depthWrite=opening<.01;motion=electricAdvance(motion,dt);const state=trainState(motion.inputAngle);key.position.y=chuck.position.y+.4*(1-motion.keyInsertion);key.visible=motion.phase!=='run';rotating.rotation.x=state.motor;fan.rotation.x=state.motor;pinion1.rotation.x=state.pinion1;gear1.rotation.x=state.gear1;pinion2.rotation.x=state.pinion2;gear2.rotation.x=state.gear2;chuck.rotation.x=state.output;trigger.rotation.z=.13-motion.speed*.16;onState({...motion,keyInChuck:hasAncestor(key,chuck)});selection.update(now);controls.update();renderer.render(scene,camera);const points={};for(const [id,obj] of Object.entries(markers)){const point=new THREE.Vector3();obj.getWorldPosition(point);point.project(camera);points[id]={x:(point.x+1)*viewport.clientWidth/2,y:(1-point.y)*viewport.clientHeight/2}}onMarkers(points,viewport.clientWidth,viewport.clientHeight)}
  requestAnimationFrame(render);
- return {select,hover:id=>selection.hover(id),explode:value=>{expanded=value},resetView:()=>selection.returnTo(new THREE.Vector3(3,3,14),new THREE.Vector3(0,.2,0)),setCalloutMode:all=>{camera.fov=all?58:35;camera.updateProjectionMatrix()},setSpeed:value=>{motion=electricSetSpeed(motion,value)},toggleKey:()=>{motion=electricToggleKey(motion)},setGrip:value=>{applyGrip(electricSetGrip(motion,value))},state:()=>({...motion,grip,keyInChuck:hasAncestor(key,chuck)})};
+ return {select,hover:id=>selection.hover(id),explode:value=>{expanded=value},inspectKeyView:()=>{controls.minDistance=1;camera.position.set(3.2,1.6,4);controls.target.set(1.55,.2,0);controls.update()},resetView:()=>selection.returnTo(new THREE.Vector3(3,3,14),new THREE.Vector3(0,.2,0)),setCalloutMode:all=>{camera.fov=all?58:35;camera.updateProjectionMatrix()},setSpeed:value=>{motion=electricSetSpeed(motion,value)},toggleKey:()=>{motion=electricToggleKey(motion)},setGrip:value=>{applyGrip(electricSetGrip(motion,value))},state:()=>({...motion,grip,keyInChuck:hasAncestor(key,chuck),guideInChuck:hasAncestor(keyGuide,chuck),guideRadialOffset:keyGuide.position.y})};
 }
