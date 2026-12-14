@@ -27,7 +27,7 @@ byId('part-recipes').innerHTML=descendantParts(tool.id).map(p=>`<tr><td>${link('
 byId('steps').innerHTML=data.steps.map((p,i)=>`<article class="step-card"><span>${String(i+1).padStart(2,'0')} / 原理示意</span><h3>${esc(p.title)}</h3><p>${esc(p.text)}</p></article>`).join('');
 byId('evidence-list').innerHTML=evidenceMarkup(data.evidence,sourceLink);
 byId('evolution-strip').innerHTML=graph.tools.filter(t=>t.lane===tool.lane).sort((a,b)=>graph.eras.indexOf(a.era)-graph.eras.indexOf(b.era)||a.slot-b.slot).map(t=>t.status==='已完成'?`<a href="${esc(path('tools',t.id,root))}">${esc(t.name)}</a>`:`<span class="planned">${esc(t.name)} · 制作中</span>`).join('');
-let model,showAll=false,selectedId=null,hoveredId=null;
+let model,showAll=false,selectedId=null,hoveredId=null,lastKeyPhase=null;
 function revealRow(button){revealListRow(byId('part-list'),button)}
 function choose(id){
  if(id!==null && !partIds.has(id))throw new Error(`Part not in tool: ${id}`);
@@ -54,10 +54,11 @@ function markers(points,w,h){
 }
 byId('toggle-callouts').textContent='显示全部标注';byId('toggle-callouts').setAttribute('aria-pressed','false');byId('toggle-callouts').classList.remove('active');
 byId('toggle-callouts').addEventListener('click',()=>{showAll=!showAll;model?.setCalloutMode(showAll);byId('toggle-callouts').textContent=showAll?'仅显示当前标注':'显示全部标注';byId('toggle-callouts').setAttribute('aria-pressed',String(showAll));byId('toggle-callouts').classList.toggle('active',showAll)});
-try{const {mountModel}=await import('./models/electric-drill.js');model=mountModel({viewport:byId('viewport'),onSelect:choose,onHover:id=>{hoveredId=id;model?.hover(id)},onMarkers:markers})}catch(e){console.error('三维模型不可用',e);byId('fallback').hidden=false}
+try{const {mountModel}=await import('./models/electric-drill.js');model=mountModel({viewport:byId('viewport'),onSelect:choose,onHover:id=>{hoveredId=id;model?.hover(id)},onMarkers:markers,onState:s=>{if(s.phase!==lastKeyPhase){lastKeyPhase=s.phase;byId('key-status').textContent=s.phase==='clamp'?'钥匙已插入；请拔出后运转。':s.phase==='run'?'钥匙已拔出，可运转。':'钥匙正在移动（示意）。'}const moving=['aligning','inserting','removing'].includes(s.phase);byId('trigger').disabled=s.phase!=='run';byId('key').disabled=s.phase!=='clamp'||s.keyInsertion<.999;byId('key-toggle').disabled=moving;byId('key-toggle').textContent=s.phase==='clamp'?'拔出钥匙':s.phase==='removing'?'拔出中…':s.phase==='aligning'?'对准中…':s.phase==='inserting'?'插入中…':'插入钥匙';byId('key-toggle').setAttribute('aria-pressed',String(s.phase==='clamp'))}});window.__electricDrillModel=model}catch(e){console.error('三维模型不可用',e);byId('fallback').hidden=false}
 choose(null);
 let expanded=false;byId('explode').addEventListener('click',()=>{expanded=!expanded;byId('explode').textContent=expanded?'装回':'拆开';model?.explode(expanded)});byId('reset-view').addEventListener('click',()=>{choose(null);model?.resetView()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')choose(null)});
-byId('trigger').addEventListener('input',e=>{const n=Number(e.target.value);model?.setSpeed(n/100);byId('speed-text').textContent=`电机 ${n} · 中间轴 ${(n/4).toFixed(1)} · 卡盘 ${(n/12).toFixed(1)}（齿数 8/32、10/30，转速和齿数均为示意）`});
-byId('key').addEventListener('input',e=>{const n=Number(e.target.value);model?.setGrip(n/100);byId('key-text').textContent=n===100?'三爪夹紧（示意）':`三爪收拢 ${n}%`});
-if(!model)for(const id of ['explode','reset-view','trigger','key','toggle-callouts'])byId(id).disabled=true;
+byId('trigger').addEventListener('input',e=>{const n=Number(e.target.value);try{model?.setSpeed(n/100);byId('key-status').textContent=n?'运转中，请先松开开关再插入钥匙。':'插入钥匙后才能夹紧。'}catch(error){byId('key-status').textContent=error.message;return}byId('speed-text').textContent=`电机 ${n} · 中间轴 ${(n/4).toFixed(1)} · 卡盘 ${(n/12).toFixed(1)}（齿数 8/32、10/30，转速和齿数均为示意）`});
+byId('key-toggle').addEventListener('click',()=>{try{model?.toggleKey();byId('key-status').textContent='钥匙正在移动（示意）。'}catch(error){byId('key-status').textContent=error.message}});
+byId('key').addEventListener('input',e=>{const n=Number(e.target.value);try{model?.setGrip(n/100);byId('key-status').textContent='钥匙已插入；请拔出后运转。'}catch(error){byId('key-status').textContent=error.message;return}byId('key-text').textContent=n===100?'三爪夹紧（示意）':`三爪收拢 ${n}%`});
+if(!model)for(const id of ['explode','reset-view','trigger','key','key-toggle','toggle-callouts'])byId(id).disabled=true;

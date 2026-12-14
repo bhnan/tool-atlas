@@ -5,9 +5,10 @@ import { get } from '../data/graph.js';
 import {TRAIN,CHUCK,gearOutline,trainState,trainCenterDistance,chuckGearState,chuckJawState} from './gear-geometry.js';
 import {bevelGeometry} from './bevel-geometry.js';
 import {DRILL_HOUSING_PROFILE} from './drill-housing.js';
+import {initialElectricState,electricSetSpeed,electricToggleKey,electricAdvance,electricSetGrip,hasAncestor} from './electric-interlock.js';
 
 // A teaching diagram, not the measured construction of a particular drill.
-export function mountModel({viewport,onSelect=()=>{},onHover=()=>{},onMarkers=()=>{}}){
+export function mountModel({viewport,onSelect=()=>{},onHover=()=>{},onMarkers=()=>{},onState=()=>{}}){
  const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;viewport.appendChild(renderer.domElement);
@@ -74,7 +75,7 @@ export function mountModel({viewport,onSelect=()=>{},onHover=()=>{},onMarkers=()
  markers['chuck']=chuck;
  // Drill bit is an external teaching prop, not a counted drill component.
  const bit=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,1.05,12),mats.steel);bit.rotation.z=Math.PI/2;bit.position.set(.84,0,0);bit.castShadow=true;chuck.add(bit);
- const key=new THREE.Group();chuck.add(key);key.position.set(CHUCK.apexOffsetX,0,0);
+ const key=new THREE.Group();world.add(key);key.position.set(chuck.position.x+CHUCK.apexOffsetX,chuck.position.y+.4,0);key.visible=false;
  const keyPinion=new THREE.Group();key.add(keyPinion);
  bevelMesh(CHUCK.keyTeeth,CHUCK.ringTeeth,'chuck-key','y',keyPinion);
  // The narrow pilot, not the wider toothed head, enters the guide hole.
@@ -87,13 +88,13 @@ export function mountModel({viewport,onSelect=()=>{},onHover=()=>{},onMarkers=()
  const ground=new THREE.Mesh(new THREE.PlaneGeometry(20,20),new THREE.ShadowMaterial({opacity:.16}));ground.rotation.x=-Math.PI/2;ground.position.y=-2.6;ground.receiveShadow=true;scene.add(ground);
  function applyTheme(){const dark=document.documentElement.dataset.theme==='dark';hemi.intensity=dark?2.5:2;light.intensity=dark?3:2.4;ground.material.opacity=dark?.38:.16}
  applyTheme();window.addEventListener('atlas-theme-change',applyTheme);
- let expanded=false,opening=0,speed=0,grip=0,inputAngle=0,last=performance.now();
+ let expanded=false,opening=0,grip=0,motion=initialElectricState(),last=performance.now();
  const selection=createSelectionController({meshes:selectable,camera,controls,childrenOf:id=>get('parts',id).childPartIds||[]});
  function select(id){selection.select(id)}
- function setGrip(value){grip=Math.max(0,Math.min(1,value));const mesh=chuckGearState(grip);keyPinion.rotation.y=mesh.keyAngle;chuckRing.rotation.x=mesh.ringAngle;for(const jaw of jaws){const {x,r}=chuckJawState(grip);const a=jaw.userData.angle;jaw.position.x=x;jaw.position.y=Math.cos(a)*r;jaw.position.z=Math.sin(a)*r;jaw.rotation.x=a}}
- setGrip(0);
+ function applyGrip(value){grip=Math.max(0,Math.min(1,value));const mesh=chuckGearState(grip);keyPinion.rotation.y=mesh.keyAngle;chuckRing.rotation.x=mesh.ringAngle;for(const jaw of jaws){const {x,r}=chuckJawState(grip);const a=jaw.userData.angle;jaw.position.x=x;jaw.position.y=Math.cos(a)*r;jaw.position.z=Math.sin(a)*r;jaw.rotation.x=a}}
+ applyGrip(0);
  const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();let down=null,hovered=null;
- function hitPart(e){const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);const targets=selection.selected?clickable.filter(m=>!['housing-left','housing-right'].includes(m.userData.part)||selection.selectedIds.has(m.userData.part)):clickable;return ray.intersectObjects(targets,false)[0]?.object.userData.part||null}
+ function hitPart(e){const r=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pointer,camera);const available=clickable.filter(m=>key.visible||m.userData.part!=='chuck-key');const targets=selection.selected?available.filter(m=>!['housing-left','housing-right'].includes(m.userData.part)||selection.selectedIds.has(m.userData.part)):available;return ray.intersectObjects(targets,false)[0]?.object.userData.part||null}
  function setHover(id){if(id===hovered)return;hovered=id;onHover(id)}
  renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];setHover(null)});
  renderer.domElement.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||down)return;setHover(hitPart(e))});
@@ -101,7 +102,7 @@ export function mountModel({viewport,onSelect=()=>{},onHover=()=>{},onMarkers=()
  renderer.domElement.addEventListener('pointercancel',()=>{down=null;setHover(null)});
  renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down[0],e.clientY-down[1])>5;down=null;if(!moved)onSelect(hitPart(e))});
  const observer=new ResizeObserver(()=>{let w=viewport.clientWidth,h=viewport.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});observer.observe(viewport);
- function render(now){requestAnimationFrame(render);const dt=Math.min(.05,(now-last)/1000);last=now;opening+=(Number(expanded)-opening)*Math.min(1,dt*5);left.position.z=-.32-opening*1.05;right.position.z=.05+opening*1.3;right.position.y=-opening*.55;mats.shell.transparent=opening>.01;mats.shell.opacity=1-opening*.78;mats.shell.depthWrite=opening<.01;inputAngle+=dt*speed*12;const state=trainState(inputAngle);rotating.rotation.x=state.motor;fan.rotation.x=state.motor;pinion1.rotation.x=state.pinion1;gear1.rotation.x=state.gear1;pinion2.rotation.x=state.pinion2;gear2.rotation.x=state.gear2;chuck.rotation.x=state.output;trigger.rotation.z=.13-speed*.16;selection.update(now);controls.update();renderer.render(scene,camera);const points={};for(const [id,obj] of Object.entries(markers)){const point=new THREE.Vector3();obj.getWorldPosition(point);point.project(camera);points[id]={x:(point.x+1)*viewport.clientWidth/2,y:(1-point.y)*viewport.clientHeight/2}}onMarkers(points,viewport.clientWidth,viewport.clientHeight)}
+ function render(now){requestAnimationFrame(render);const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;opening+=(Number(expanded)-opening)*Math.min(1,dt*5);left.position.z=-.32-opening*1.05;right.position.z=.05+opening*1.3;right.position.y=-opening*.55;mats.shell.transparent=opening>.01;mats.shell.opacity=1-opening*.78;mats.shell.depthWrite=opening<.01;motion=electricAdvance(motion,dt);const state=trainState(motion.inputAngle);key.position.y=chuck.position.y+.4*(1-motion.keyInsertion);key.visible=motion.phase!=='run';rotating.rotation.x=state.motor;fan.rotation.x=state.motor;pinion1.rotation.x=state.pinion1;gear1.rotation.x=state.gear1;pinion2.rotation.x=state.pinion2;gear2.rotation.x=state.gear2;chuck.rotation.x=state.output;trigger.rotation.z=.13-motion.speed*.16;onState({...motion,keyInChuck:hasAncestor(key,chuck)});selection.update(now);controls.update();renderer.render(scene,camera);const points={};for(const [id,obj] of Object.entries(markers)){const point=new THREE.Vector3();obj.getWorldPosition(point);point.project(camera);points[id]={x:(point.x+1)*viewport.clientWidth/2,y:(1-point.y)*viewport.clientHeight/2}}onMarkers(points,viewport.clientWidth,viewport.clientHeight)}
  requestAnimationFrame(render);
- return {select,hover:id=>selection.hover(id),explode:value=>{expanded=value},resetView:()=>selection.returnTo(new THREE.Vector3(3,3,14),new THREE.Vector3(0,.2,0)),setCalloutMode:all=>{camera.fov=all?58:35;camera.updateProjectionMatrix()},setSpeed:value=>{speed=Math.max(0,Math.min(1,value))},setGrip};
+ return {select,hover:id=>selection.hover(id),explode:value=>{expanded=value},resetView:()=>selection.returnTo(new THREE.Vector3(3,3,14),new THREE.Vector3(0,.2,0)),setCalloutMode:all=>{camera.fov=all?58:35;camera.updateProjectionMatrix()},setSpeed:value=>{motion=electricSetSpeed(motion,value)},toggleKey:()=>{motion=electricToggleKey(motion)},setGrip:value=>{applyGrip(electricSetGrip(motion,value))},state:()=>({...motion,grip,keyInChuck:hasAncestor(key,chuck)})};
 }

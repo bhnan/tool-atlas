@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createSelectionController } from './selection.js';
+import { HAND_RUB, handRubStep } from './hand-rub-kinematics.js';
 
 // All positions are teaching illustrations rather than measurements of an artefact.
 export function mountModel({ viewport, onSelect, onDepth, onHover = () => {}, onAssemblyState = () => {}, onMarkers = () => {} }) {
@@ -50,8 +51,8 @@ export function mountModel({ viewport, onSelect, onDepth, onHover = () => {}, on
   // Two separate jaws leave a visible slot at the lower end of the shaft.
   const shaft = new THREE.Group();
   drill.add(shaft);
-  const shaftBody = part(new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.13, 3.65, 24), materials.shaft), 'shaft', shaft);
-  shaftBody.position.y = 0.765;
+  const shaftBody = part(new THREE.Mesh(new THREE.CylinderGeometry(HAND_RUB.topRadius, HAND_RUB.bottomRadius, HAND_RUB.shaftLength, 24), materials.shaft), 'shaft', shaft);
+  shaftBody.position.y = HAND_RUB.shaftCenterY;
   for (const side of [-1, 1]) {
     const jaw = part(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 0.19), materials.shaft), 'shaft', shaft);
     jaw.position.set(side * 0.079, -1.23, 0);
@@ -89,7 +90,7 @@ export function mountModel({ viewport, onSelect, onDepth, onHover = () => {}, on
     thumb.position.set(-side * 0.12, -0.12, 0.07);
     thumb.rotation.z = side * 0.6;
     hand.add(thumb);
-    hand.position.set(side * 0.3, 1.65, side * 0.03);
+    hand.position.set(side * 0.3, HAND_RUB.palmY, side * 0.03);
     hand.rotation.y = side * 0.18;
     scene.add(hand);
     palms.push({ hand, side });
@@ -119,6 +120,7 @@ export function mountModel({ viewport, onSelect, onDepth, onHover = () => {}, on
 
   let depth = 0, expanded = false, strokes = 0, direction = 0, travel = 0;
   let tipSeparation = 0, bindingSeparation = 0, palmOffset = 0;
+  let rubState = { raw: 0, palm: 0, angle: 0 };
   const selection = createSelectionController({meshes:visual,camera,controls:orbit});
   function select(id) { selection.select(id); }
   function updateDepth() {
@@ -178,7 +180,7 @@ export function mountModel({ viewport, onSelect, onDepth, onHover = () => {}, on
       loop.rotation.set(Math.PI / 2 + unwrapped * (i % 2 ? 0.5 : -0.45), unwrapped * i * 0.15, unwrapped * (i % 2 ? 0.5 : -0.45));
     });
     drill.position.y += (((expanded || tipSeparation || bindingSeparation) ? 0.95 : -depth * 0.1) - drill.position.y) * (1 - Math.exp(-7 * dt));
-    palms.forEach(({ hand, side }) => { hand.position.y = 1.65 + drill.position.y; hand.position.z = side * (0.03 + palmOffset); });
+    palms.forEach(({ hand, side }) => { hand.position.y = HAND_RUB.palmY + drill.position.y; hand.position.z = side * (0.03 + palmOffset); });
     selection.update(now);
     orbit.update();
     renderer.render(scene, camera);
@@ -192,13 +194,15 @@ export function mountModel({ viewport, onSelect, onDepth, onHover = () => {}, on
   requestAnimationFrame(animate);
   return {
     select,
+    state() { return { ...rubState, palmOffset, rotation: drill.rotation.y, depth, strokes }; },
     hover(id) { selection.hover(id); },
     explode(value) { expanded = value; },
     resetView() { selection.returnTo(new THREE.Vector3(4.9,3.1,9.5),new THREE.Vector3(0,0.35,0)); },
     rub(dx) {
       if (expanded || tipSeparation > 0 || bindingSeparation > 0) return false;
-      drill.rotation.y += dx * 0.035;
-      palmOffset = THREE.MathUtils.clamp(palmOffset + dx * 0.003, -0.25, 0.25);
+      rubState = handRubStep(rubState, dx);
+      palmOffset = rubState.palm;
+      drill.rotation.y = rubState.angle;
       const sign = Math.sign(dx);
       if (direction && sign !== direction && travel >= 15) {
         strokes++;

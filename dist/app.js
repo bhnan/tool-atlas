@@ -47,6 +47,7 @@ byId('toggle-callouts').addEventListener('click',()=>{showLabels=!showLabels;svg
 try{
  const {mountModel}=await import('./models/hand-drill.js');
  model=mountModel({viewport:byId('viewport'),onSelect:choose,onHover:id=>model?.hover(id),onMarkers:markers,onAssemblyState:state=>{byId('assembly-hint').hidden=!state;byId('assembly-hint').textContent=state||'装回后才能捻动'},onDepth:(depth,cycles)=>{const pct=Math.round(depth*100);byId('depth-text').textContent=`往复 ${cycles} 次 · 孔深 ${pct}%（示意）`;byId('hole').setAttribute('d',`M53 15 L67 15 L60 ${15+depth*48}Z`);byId('rub').setAttribute('aria-valuenow',pct)}});
+ window.__handDrillModel=model;
 }catch(error){console.error('三维模型不可用',error);byId('fallback').hidden=false;}
 choose(null);
 if(!model){byId('explode').disabled=true;byId('reset-view').disabled=true;byId('toggle-callouts').disabled=true;byId('rub').setAttribute('aria-disabled','true')}

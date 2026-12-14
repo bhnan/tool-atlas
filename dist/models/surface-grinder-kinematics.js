@@ -21,8 +21,8 @@ export function grindingState(seconds){
  const g=GRINDER,steps=Math.round((g.crossMax-g.crossMin)/g.crossStep),passCount=steps+1,cycle=g.traverseSeconds+g.dwellSeconds,total=passCount*g.traverseSeconds+steps*g.dwellSeconds;
  if(seconds>=total){const pass=passCount-1,direction=pass%2===0?1:-1;return {x:direction*g.tableHalfStroke,z:g.crossMax,pass,direction,phase:'done',lever:0,finished:true,completedPasses:passCount,elapsed:total,total}}
  const pass=Math.min(steps,Math.floor((seconds+1e-10)/cycle)),within=Math.max(0,seconds-pass*cycle),direction=pass%2===0?1:-1,start=-direction*g.tableHalfStroke,baseZ=g.crossMin+pass*g.crossStep;
- if(within<g.traverseSeconds){const f=within/g.traverseSeconds;return {x:start+direction*2*g.tableHalfStroke*f,z:baseZ,pass,direction,phase:'traverse',lever:0,finished:false,completedPasses:pass,elapsed:seconds,total}}
- const f=clamp((within-g.traverseSeconds)/g.dwellSeconds,0,1);return {x:direction*g.tableHalfStroke,z:Math.min(g.crossMax,baseZ+g.crossStep*f),pass,direction,phase:'crossfeed',lever:direction*Math.sin(Math.PI*f),finished:false,completedPasses:pass+1,elapsed:seconds,total};
+ if(within<g.traverseSeconds){const f=within/g.traverseSeconds,q=f*f*(3-2*f);return {x:start+direction*2*g.tableHalfStroke*q,z:baseZ,pass,direction,phase:'traverse',lever:0,finished:false,completedPasses:pass,elapsed:seconds,total}}
+ const f=clamp((within-g.traverseSeconds)/g.dwellSeconds,0,1),q=f*f*(3-2*f);return {x:direction*g.tableHalfStroke,z:Math.min(g.crossMax,baseZ+g.crossStep*q),pass,direction,phase:'crossfeed',lever:direction*Math.sin(Math.PI*f),finished:false,completedPasses:pass+1,elapsed:seconds,total};
 }
 // Workpiece-local endpoints of the bright illustrative passes; no material is
 // removed. The workpiece travels with the table and the crossfeed saddle.
@@ -34,4 +34,10 @@ export function grinderPawlState(seconds){
  const active=s.phase==='crossfeed',baseZ=GRINDER.crossMin+s.pass*GRINDER.crossStep;
  const fraction=active?clamp((s.z-baseZ)/GRINDER.crossStep,0,1):0;
  return {active,carrierAngle:-fraction*pitch,toothAngle:crossFeedAngle(s.z)+s.pass*pitch,lift:active?0:.035};
+}
+// Smoothly return from any stopped pose to the machining start before traversing.
+export function grinderReturnState(start,seconds,duration=1.5){
+ if(!start||!['x','z','y'].every(k=>Number.isFinite(start[k]))||!Number.isFinite(seconds)||seconds<0||!Number.isFinite(duration)||duration<=0)throw new TypeError('invalid return state');
+ const t=clamp(seconds/duration,0,1),q=t*t*(3-2*t),lerp=(a,b)=>a+(b-a)*q;
+ return {x:lerp(start.x,-GRINDER.tableHalfStroke),z:lerp(start.z,GRINDER.crossMin),y:lerp(start.y,0),fade:1-q,done:t>=1};
 }

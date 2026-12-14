@@ -2,7 +2,7 @@
 export const FURNACE=Object.freeze({
  ambient:20,setpoint:820,doorTravel:1.80,doorBottomClosed:.32,
  workHeight:.68,workHalfHeight:.12,workInsideZ:.12,workOutsideZ:2.0,
- tankX:3.0,tankZ:1.65,tankTop:.80,tankBottom:.10,
+ tankX:3.0,tankZ:1.65,tankTop:.80,tankBottom:.10,waterCenter:.78,waterThickness:.015,bubbleThreshold:80,
  openStart:0,loadStart:1.2,closeStart:2.7,heatStart:3.9,holdStart:7.3,
  extractOpen:8.5,withdrawStart:9.7,transferStart:11.2,quenchStart:12.7,finalClose:13.8,end:15.0
 });
@@ -13,8 +13,8 @@ export function furnaceHeater(request,door){
  if(!Number.isFinite(door))throw TypeError('door position must be finite');
  return Boolean(request)&&door<=.000001;
 }
-export function furnaceDemoState(seconds){
- if(!Number.isFinite(seconds)||seconds<0)throw new RangeError('invalid demo time');
+export function furnaceDemoState(seconds,{waterLevel=FURNACE.waterCenter+FURNACE.waterThickness/2}={}){
+ if(!Number.isFinite(seconds)||seconds<0||!Number.isFinite(waterLevel))throw new RangeError('invalid demo time or water level');
  const g=FURNACE,t=Math.min(seconds,g.end);let door=0,x=0,y=g.workHeight,z=g.workOutsideZ,temp=g.ambient,phase='open-loading',request=false,bubbles=false;
  if(t<g.loadStart)door=frac(t,g.openStart,g.loadStart);
  else if(t<g.closeStart){door=1;phase='load';z=lerp(g.workOutsideZ,g.workInsideZ,frac(t,g.loadStart,g.closeStart))}
@@ -24,8 +24,15 @@ export function furnaceDemoState(seconds){
  else if(t<g.withdrawStart){phase='open-hot';z=g.workInsideZ;temp=g.setpoint;door=frac(t,g.extractOpen,g.withdrawStart)}
  else if(t<g.transferStart){phase='withdraw';door=1;temp=g.setpoint;z=lerp(g.workInsideZ,g.workOutsideZ,frac(t,g.withdrawStart,g.transferStart))}
  else if(t<g.quenchStart){phase='transfer';door=1;temp=g.setpoint;const u=frac(t,g.transferStart,g.quenchStart);x=lerp(0,g.tankX,u);y=lerp(g.workHeight,1.35,Math.sin(Math.PI*u/2));z=lerp(g.workOutsideZ,g.tankZ,u)}
- else {phase=t>=g.end?'done':t>=g.finalClose?'close-after-quench':'quench';door=1-frac(t,g.finalClose,g.end);temp=g.setpoint;const u=frac(t,g.quenchStart,g.finalClose);x=g.tankX;y=lerp(1.35,.38,u);z=g.tankZ;bubbles=u>.35}
- return {phase,time:t,door,heater:furnaceHeater(request,door),temperature:temp,work:{x,y,z},bubbles};
+ else {phase=t>=g.end?'done':t>=g.finalClose?'close-after-quench':'quench';door=1-frac(t,g.finalClose,g.end);temp=g.setpoint;const u=frac(t,g.quenchStart,g.finalClose);x=g.tankX;y=lerp(1.35,.38,u);z=g.tankZ}
+ const inTank=Math.hypot(x-g.tankX,z-g.tankZ)<.54;
+ const immersion=inTank?clamp((waterLevel-(y-g.workHalfHeight))/(2*g.workHalfHeight)):0;
+ const touching=inTank&&y-g.workHalfHeight<=waterLevel;
+ let workTemperature=temp;
+ if(t>=g.quenchStart){const v=(1.35-.38)/(g.finalClose-g.quenchStart),contactAt=g.quenchStart+(1.35-g.workHalfHeight-waterLevel)/v,age=Math.max(0,t-contactAt),ramp=2*g.workHalfHeight/v,integral=age<ramp?age*age/(2*ramp):age-ramp/2;workTemperature=g.ambient+(g.setpoint-g.ambient)*Math.exp(-3.5*integral)}
+ bubbles=touching&&workTemperature>g.bubbleThreshold;
+ const bubbleIntensity=bubbles?immersion*clamp((workTemperature-g.bubbleThreshold)/(g.setpoint-g.bubbleThreshold)):0;
+ return {phase,time:t,door,heater:furnaceHeater(request,door),temperature:temp,furnaceTemperature:temp,workTemperature,waterLevel,contact:touching,immersion,bubbles,bubbleIntensity,work:{x,y,z}};
 }
 export function furnaceChain(door){
  if(!Number.isFinite(door))throw TypeError('invalid door position');const d=clamp(door)*FURNACE.doorTravel;
