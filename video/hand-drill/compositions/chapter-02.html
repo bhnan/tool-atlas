@@ -6,7 +6,7 @@
 </div>
 <script>
 (()=>{const scene=document.querySelector('#chapter-02');window.ATLAS.fill(scene);window.ATLAS_READY.then(()=>{const tl=gsap.timeline({paused:true});
-ATLAS.pop(tl,'#h02-art',.15,.5);tl.to('#h02-whole',{scale:2.2,y:-85,svgOrigin:'250 475',duration:.65,ease:'power2.inOut'},.55);ATLAS.pop(tl,'#h02-slot-text',.2,.4);tl.fromTo('#h02-slot',{scaleY:0},{scaleY:1,duration:.7,transformOrigin:'50% 0%'},.7);ATLAS.pop(tl,'#h02-insert-text',2.2,.4);tl.fromTo('#h02-tip',{y:100,opacity:0},{y:0,opacity:1,duration:1.1,ease:'power2.inOut'},2.35);ATLAS.pop(tl,'#h02-tie-text',4.2,.4);for(let i=0;i<5;i++)tl.to('#h02-wrap'+i,{strokeDashoffset:0,duration:.35,ease:'none'},4.5+i*.28);tl.to('#h02-whole',{scale:1,y:0,svgOrigin:'250 475',duration:.65,ease:'power2.inOut'},6.05);ATLAS.pop(tl,'#h02-done',6.7,.4);
+ATLAS.pop(tl,'#h02-art',.15,.5);tl.to('#h02-whole',{scale:2.2,y:-85,svgOrigin:'250 475',duration:.65,ease:'power2.inOut'},.55);ATLAS.pop(tl,'#h02-slot-text',.2,.4);tl.fromTo('#h02-slot',{scaleY:0},{scaleY:1,duration:.7,ease:'sine.inOut',transformOrigin:'50% 0%'},.7);ATLAS.pop(tl,'#h02-insert-text',2.2,.4);tl.fromTo('#h02-tip',{y:100,opacity:0},{y:0,opacity:1,duration:1.1,ease:'power2.inOut'},2.35);ATLAS.pop(tl,'#h02-tie-text',4.2,.4);for(let i=0;i<5;i++)tl.to('#h02-wrap'+i,{strokeDashoffset:0,duration:.35,ease:'sine.inOut'},4.5+i*.28);tl.to('#h02-whole',{scale:1,y:0,svgOrigin:'250 475',duration:.65,ease:'power2.inOut'},6.05);ATLAS.pop(tl,'#h02-done',6.7,.4);
 ATLAS.sceneMotion(tl,scene,2,8);window.__timelines['chapter-02']=tl;});})();
 </script>
 </template>

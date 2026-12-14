@@ -12,7 +12,7 @@
 </div>
 <script>
 (()=>{const scene=document.querySelector('#chapter-05');window.ATLAS.fill(scene);window.ATLAS_READY.then(()=>{const tl=gsap.timeline({paused:true});
-ATLAS.pop(tl,'#m05-art',.1,.5);tl.to('#m05-grip-finger',{rotation:-14,x:-4,y:3,duration:.7,transformOrigin:'50% 75%'},.5);tl.fromTo('#m05-motor-bars',{scaleY:.6},{scaleY:1,duration:.13,repeat:17,yoyo:true,ease:'none',transformOrigin:'50% 50%'},.45);tl.to('#m05-fan-side',{rotation:900,duration:2.4,ease:'none',svgOrigin:'145 220'},.45);tl.fromTo('#m05-marker1',{y:-6},{y:6,duration:.12,repeat:14,yoyo:true,ease:'sine.inOut'},.45);tl.fromTo('#m05-marker2',{y:-8},{y:8,duration:.48,repeat:3,yoyo:true,ease:'sine.inOut'},.45);tl.fromTo('#m05-marker3',{y:-8},{y:8,duration:1.44,repeat:1,yoyo:true,ease:'sine.inOut'},.45);tl.to('#m05-art',{opacity:0,duration:.35},1.7);ATLAS.pop(tl,'#m05-whole',1.75,.45);
+ATLAS.pop(tl,'#m05-art',.1,.5);tl.to('#m05-grip-finger',{rotation:-14,x:-4,y:3,duration:.7,ease:'sine.inOut',transformOrigin:'50% 75%'},.5);tl.fromTo('#m05-motor-bars',{scaleY:.6},{scaleY:1,duration:.13,repeat:17,yoyo:true,ease:'sine.inOut',transformOrigin:'50% 50%'},.45);tl.to('#m05-fan-side',{rotation:900,duration:2.4,ease:'sine.inOut',svgOrigin:'145 220'},.45);tl.fromTo('#m05-marker1',{y:-6},{y:6,duration:.12,repeat:14,yoyo:true,ease:'sine.inOut'},.45);tl.fromTo('#m05-marker2',{y:-8},{y:8,duration:.48,repeat:3,yoyo:true,ease:'sine.inOut'},.45);tl.fromTo('#m05-marker3',{y:-8},{y:8,duration:1.44,repeat:1,yoyo:true,ease:'sine.inOut'},.45);tl.to('#m05-art',{opacity:0,duration:.35},1.7);ATLAS.pop(tl,'#m05-whole',1.75,.45);
 ATLAS.sceneMotion(tl,scene,5,3);window.__timelines['chapter-05']=tl;});})();
 </script>
 </template>

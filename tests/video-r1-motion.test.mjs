@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {handVideoSample} from '../video/hand-drill/motion.mjs';
+import {machiningVideoTime} from '../video/cnc-mill/motion.mjs';
+import {machiningState,CUT_CORNERS} from '../dist/models/cnc-kinematics.js';
+const near=(a,b,e=1e-8)=>assert.ok(Math.abs(a-b)<e,`${a} != ${b}`);
+test('hand video derives shaft angle and visible stripe from the same palm travel at every seek',()=>{for(let i=0;i<=360;i++){const x=handVideoSample(i/100);near(x.angle,x.palm/15);near(x.stripeX,15*Math.sin(x.angle));near(x.tipDegrees,x.angle*180/Math.PI);assert.deepEqual(x,handVideoSample(i/100))}const e=.0001;assert.ok(Math.abs(handVideoSample(.6).palm-handVideoSample(.6-e).palm)<1e-5);assert.ok(Math.abs(handVideoSample(.6+e).palm-handVideoSample(.6).palm)<1e-5)});
+test('CNC video eases at the end of each segment without desynchronizing groove progress',()=>{let previous=-1;for(let i=0;i<=1500;i++){const t=i/100,v=machiningVideoTime(t),s=machiningState(v);assert.ok(v>=previous-1e-9);previous=v;if(s.cutting){const j=Math.min(3,Math.floor(s.progress)),f=s.progress-j;near(s.x,CUT_CORNERS[j][0]+(CUT_CORNERS[j+1][0]-CUT_CORNERS[j][0])*f);near(s.y,CUT_CORNERS[j][1]+(CUT_CORNERS[j+1][1]-CUT_CORNERS[j][1])*f)}}for(const t of [2,4,6.3,8.6,10.9,13.2,14.5]){const e=.0001;assert.ok(Math.abs(machiningVideoTime(t)-machiningVideoTime(t-e))<1e-6);assert.ok(Math.abs(machiningVideoTime(t+e)-machiningVideoTime(t))<.00011)}});

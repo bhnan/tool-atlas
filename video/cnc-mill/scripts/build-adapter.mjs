@@ -12,7 +12,7 @@ replaceOnce("from './cnc-kinematics.js'", "from '../../../dist/models/cnc-kinema
 replaceOnce('return {rotor,coupling,motorRotor,motorSkin};','return {base,rotor,coupling,motorRotor,motorSkin};');
 const api=await readFile('scripts/video-api.fragment.js','utf8');replaceOnce(' return {setAxis,begin,stop,setCutaway,setReleased,',`${api}\n return {videoFrame,setAxis,begin,stop,setCutaway,setReleased,`);
 code=code.replaceAll('requestAnimationFrame(render);','').replaceAll('performance.now()','0');
-await writeFile('scripts/site-cnc.instrumented.mjs',`// Derived from dist/models/cnc-mill.js SHA-256 ${digest}; do not edit.\n`+code);
+await writeFile('scripts/site-cnc.instrumented.mjs',`import {machiningVideoTime} from '../motion.mjs';\n// Derived from dist/models/cnc-mill.js SHA-256 ${digest}; do not edit.\n`+code);
 await writeFile('scripts/adapter-entry.generated.mjs',"import {mountModel} from './site-cnc.instrumented.mjs';\nwindow.createAtlasMillView=(viewport)=>{const model=mountModel({viewport});return {draw:t=>model.videoFrame(t),dispose:()=>model.dispose()}};\n");
 const bin=process.env.ESBUILD_BIN||'esbuild';
 const child=spawnSync(bin,[resolve('scripts/adapter-entry.generated.mjs'),'--bundle','--format=iife','--minify',`--outfile=${resolve('assets/cnc-adapter.bundle.js')}`],{stdio:'inherit'});if(child.status!==0)throw Error('esbuild failed');

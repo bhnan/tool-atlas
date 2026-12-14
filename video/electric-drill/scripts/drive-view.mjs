@@ -29,11 +29,11 @@ window.createAtlasDriveView=function(canvas,labels){
  for(let i=0;i<3;i++){let a=i*2*Math.PI/3,o=bar(chuck,.42,.10,.10,dark,.49,Math.cos(a)*.14,Math.sin(a)*.14);o.rotation.x=a}
  const anchors={motor:new THREE.Vector3(-1.05,.1,0),middle:new THREE.Vector3(.28,midY,0),spindle:new THREE.Vector3(1.04,mainY,0)};
  function draw(elapsed){
-  const t=Math.max(0,Math.min(6,elapsed)),angle=t*2*Math.PI/2.5,state=trainState(angle);
+  const t=Math.max(0,Math.min(6,elapsed)),u=t/6,eased=u*u*(3-2*u),angle=eased*6*2*Math.PI/2.5,state=trainState(angle);
   rotor.rotation.x=state.motor;fan.rotation.x=state.motor;
   for(const [o,v] of groups.map((g,i)=>[g,[state.pinion1,state.gear1,state.pinion2,state.gear2][i]]))o.rotation.x=v;
   chuck.rotation.x=state.output;
-  const orbit=.90+.20*t/6;camera.position.set(7.2*Math.sin(orbit),3.0,7.2*Math.cos(orbit));camera.lookAt(target);camera.updateMatrixWorld();
+  const orbit=.90+.20*eased;camera.position.set(7.2*Math.sin(orbit),3.0,7.2*Math.cos(orbit));camera.lookAt(target);camera.updateMatrixWorld();
   renderer.render(scene,camera);
   const offsets={motor:[-115,70],middle:[-50,-150],spindle:[10,70]};
   for(const [name,point] of Object.entries(anchors)){const p=point.clone().project(camera),e=labels[name];if(e){e.style.left=((p.x+1)*750+offsets[name][0])+'px';e.style.top=((1-p.y)*360+offsets[name][1])+'px'}}

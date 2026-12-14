@@ -12,7 +12,7 @@
 </div>
 <script>
 (()=>{const scene=document.querySelector('#chapter-02');window.ATLAS.fill(scene);window.ATLAS_READY.then(()=>{const tl=gsap.timeline({paused:true});
-ATLAS.pop(tl,'#m02-side',.1,.5);tl.to('#m02-grip-finger',{rotation:-14,x:-4,y:3,duration:1.0,transformOrigin:'50% 75%',ease:'sine.inOut'},.8);ATLAS.pop(tl,'#m02-brush',1.4,.5);tl.fromTo('#m02-motor-bars',{scaleY:.55},{scaleY:1,duration:.13,repeat:40,yoyo:true,ease:'none',transformOrigin:'50% 50%'},.6);tl.to('#m02-fan-side',{rotation:2160,duration:5.4,ease:'none',svgOrigin:'145 220'},.6);
+ATLAS.pop(tl,'#m02-side',.1,.5);tl.to('#m02-grip-finger',{rotation:-14,x:-4,y:3,duration:1.0,transformOrigin:'50% 75%',ease:'sine.inOut'},.8);ATLAS.pop(tl,'#m02-brush',1.4,.5);tl.fromTo('#m02-motor-bars',{scaleY:.55},{scaleY:1,duration:.13,repeat:40,yoyo:true,ease:'sine.inOut',transformOrigin:'50% 50%'},.6);tl.to('#m02-fan-side',{rotation:2160,duration:5.4,ease:'sine.inOut',svgOrigin:'145 220'},.6);
 ATLAS.sceneMotion(tl,scene,2,7);window.__timelines['chapter-02']=tl;});})();
 </script>
 </template>
