@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { createSelectionController } from './selection.js';
-import { HAND_RUB, handRubStep, handPalmContact } from './hand-rub-kinematics.js';
+import { HAND_RUB, handRubStep } from './hand-rub-kinematics.js';
+import { createHandPalm, poseHandPalm } from './hand-palm-geometry.js';
 
 // All positions are teaching illustrations rather than measurements of an artefact.
 export function mountModel({ viewport, onSelect, onDepth, onHover = () => {}, onAssemblyState = () => {}, onMarkers = () => {} }) {
@@ -83,16 +84,9 @@ export function mountModel({ viewport, onSelect, onDepth, onHover = () => {}, on
   const palms = [];
   const skin = mat(0xc79c7e);
   for (const side of [-1, 1]) {
-    const hand = new THREE.Group();
-    const palm = new THREE.Mesh(new RoundedBoxGeometry(HAND_RUB.palmThickness, HAND_RUB.palmHeight, HAND_RUB.palmLength, 4, 0.075), skin);
-    hand.add(palm);
-    const thumb = new THREE.Mesh(new RoundedBoxGeometry(0.11, 0.22, 0.13, 3, 0.045), skin);
-    thumb.position.set(side * 0.02, -0.12, 0.30);
-    thumb.rotation.z = side * 0.6;
-    hand.add(thumb);
-    hand.position.set(handPalmContact(0, side).centerX, HAND_RUB.palmY, 0);
-    scene.add(hand);
-    palms.push({ hand, side });
+    const item = createHandPalm(THREE, RoundedBoxGeometry, skin, side);
+    scene.add(item.hand);
+    palms.push(item);
   }
 
   const bead = new THREE.Mesh(new THREE.SphereGeometry(0.55, 40, 24), mat(0xc6b5a4));
@@ -179,7 +173,7 @@ export function mountModel({ viewport, onSelect, onDepth, onHover = () => {}, on
       loop.rotation.set(Math.PI / 2 + unwrapped * (i % 2 ? 0.5 : -0.45), unwrapped * i * 0.15, unwrapped * (i % 2 ? 0.5 : -0.45));
     });
     drill.position.y += (((expanded || tipSeparation || bindingSeparation) ? 0.95 : -depth * 0.1) - drill.position.y) * (1 - Math.exp(-7 * dt));
-    palms.forEach(({ hand, side }) => { hand.position.y = HAND_RUB.palmY + drill.position.y; hand.position.z = handPalmContact(palmOffset, side).centerZ; });
+    palms.forEach(({ hand, side }) => poseHandPalm(hand, side, palmOffset, HAND_RUB.palmY + drill.position.y));
     selection.update(now);
     orbit.update();
     renderer.render(scene, camera);
@@ -193,6 +187,16 @@ export function mountModel({ viewport, onSelect, onDepth, onHover = () => {}, on
   requestAnimationFrame(animate);
   return {
     select,
+    inspectTopView() { orbit.minDistance=1; camera.position.set(0,HAND_RUB.palmY+4,0.001); orbit.target.set(0,HAND_RUB.palmY,0); orbit.update(); },
+    inspectPalmContacts() {
+      scene.updateMatrixWorld(true);
+      const previous=shaftBody.material.side; shaftBody.material.side=THREE.DoubleSide;
+      const out=palms.map(({hand,palm,side})=>{
+        const origin=new THREE.Vector3(0,hand.position.y,0),ray=new THREE.Raycaster(origin,new THREE.Vector3(side*Math.cos(HAND_RUB.palmYaw),0,-side*Math.sin(HAND_RUB.palmYaw)));
+        const shaftHit=ray.intersectObject(shaftBody,false)[0],palmHit=ray.intersectObject(palm,false)[0];
+        return {side,shaftDistance:shaftHit?.distance??null,palmDistance:palmHit?.distance??null,gap:shaftHit&&palmHit?palmHit.distance-shaftHit.distance:null,center:hand.getWorldPosition(new THREE.Vector3()).toArray(),rotationY:hand.rotation.y};
+      }); shaftBody.material.side=previous;return out;
+    },
     inspectPalmView() { orbit.minDistance=1; camera.position.set(1.7,2.3,2.8); orbit.target.set(0,HAND_RUB.palmY,0); orbit.update(); },
     state() { return { ...rubState, palmOffset, rotation: drill.rotation.y, depth, strokes }; },
     hover(id) { selection.hover(id); },
