@@ -43,7 +43,7 @@ export default [
     "name": "石墨",
     "era": "现代（材料示例）",
     "origin": "石墨可从天然矿床获得，也可工业合成。",
-    "desc": "含石墨的碳材料可用于电机碳刷，实际刷料通常含其他组分。",
+    "desc": "石墨可用作碳刷材料，也可制成薄片沿平面扩散热量。",
     "img": "images/graphite.jpg",
     "author": "Karelj",
     "license": "Public domain",

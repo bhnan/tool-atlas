@@ -52,6 +52,19 @@
 <symbol id="lathe-centre" viewBox="0 0 120 120"><path d="M20 60l37-26h40v52H57z" fill="#94a99a" stroke="#577568" stroke-width="3"/><path d="M57 34v52" stroke="#dce8df" stroke-width="3"/></symbol>
 <symbol id="lathe-wheel" viewBox="0 0 120 120"><circle cx="60" cy="60" r="38" fill="none" stroke="#577568" stroke-width="9"/><circle cx="60" cy="60" r="10" fill="#95afa0" stroke="#577568" stroke-width="3"/><path d="M60 22v28m0 20v28M22 60h28m20 0h28" stroke="#819d8d" stroke-width="5"/></symbol>
 <symbol id="lathe-cabinet" viewBox="0 0 120 120"><rect x="27" y="14" width="66" height="94" fill="#789887" stroke="#4d6f60" stroke-width="3"/><rect x="39" y="27" width="42" height="23" fill="#d6e4d5"/><path d="M42 65h8m10 0h8m10 0h4M42 78h8m10 0h8m10 0h4" stroke="#d0ad6e" stroke-width="5"/></symbol>
+<symbol id="it-board" viewBox="0 0 100 100"><path d="M14 16H86V84H14Z M30 32H55V57H30Z M70 28V68 M30 70H52" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-chip" viewBox="0 0 100 100"><path d="M24 24H76V76H24Z M36 12V24M50 12V24M64 12V24M36 76V88M50 76V88M64 76V88M12 38H24M12 62H24M76 38H88M76 62H88" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-frame" viewBox="0 0 100 100"><path d="M12 25L67 16L88 30V76L31 84L12 69Z M12 25L31 40L88 30 M31 40V84" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-socket" viewBox="0 0 100 100"><path d="M10 36H90V64H10Z M22 50H45M56 50H78" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-fastener" viewBox="0 0 100 100"><path d="M36 16H64L72 32H28Z M42 32V80H58V32M40 48L60 42M40 62L60 56" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-dot" viewBox="0 0 100 100"><path d="M50 12Q-7 80 50 84Q107 80 50 12Z" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-impeller" viewBox="0 0 100 100"><path d="M50 50Q12 7 49 12Q75 13 50 50Q93 12 88 49Q87 75 50 50Q88 93 51 88Q25 87 50 50Q7 88 12 51Q13 25 50 50Z" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-harness" viewBox="0 0 100 100"><path d="M20 29V70Q20 95 50 70T80 30M12 12H28V29H12ZM72 12H88V29H72Z" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-fins" viewBox="0 0 100 100"><path d="M16 22V80H84V22M33 22V80M50 22V80M67 22V80" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-keycap" viewBox="0 0 100 100"><path d="M25 24H75L88 66H12ZM12 66V78H88V66" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-lens" viewBox="0 0 100 100"><path d="M85 50A35 35 0 1 0 15 50A35 35 0 1 0 85 50M65 50A15 15 0 1 0 35 50A15 15 0 1 0 65 50" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-cell" viewBox="0 0 100 100"><path d="M25 18H75V86H25ZM43 10H57M42 37H58M50 30V44M43 69H57" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
+<symbol id="it-screen" viewBox="0 0 100 100"><path d="M12 20H88V70H12ZM50 70V82M32 82H68" fill="#92b4a5" stroke="#355964" stroke-width="5" stroke-linejoin="round"/></symbol>
 </defs><symbol id="grinder-machine" viewBox="0 0 120 120"><path d="M12 88h96v14H12zM71 15h20v73H71zM60 37h38v16H60zM20 72h67v16H20z" fill="#789887" stroke="#4d6f60" stroke-width="3"/><circle cx="70" cy="63" r="12" fill="#cbd9cc" stroke="#577568" stroke-width="4"/></symbol>
 <symbol id="grinder-column" viewBox="0 0 120 120"><path d="M41 12h38v96H41zM50 20v80m20-80v80" fill="#789887" stroke="#4d6f60" stroke-width="4"/></symbol>
 <symbol id="grinder-table" viewBox="0 0 120 120"><path d="M12 48h96v23H12zM20 71v8h80v-8M26 54h68M26 63h68" fill="#95afa0" stroke="#577568" stroke-width="3"/></symbol>

@@ -18,7 +18,7 @@ const rows=(values,render)=>values.length?values.map(render).join(''):'<tr><td c
 function list(){
  const items=graph[kind];const title=names[kind];const description={tools:'按功能浏览工具；已完成的条目可进入详情。',parts:'工具由哪些零件组成？从部件出发，了解它们的材料与工艺。',materials:'每一种材料都有自己的来源和用途。',makers:'认识制作零件时使用的工具。'}[kind];
  let content;
- if(kind==='tools') content=[...new Set(items.map(x=>x.lane))].map((lane,i)=>`<div id="${lane==='钻孔'?'drilling':lane==='铣削'?'milling':lane==='车削'?'turning':lane==='磨削'?'grinding':lane==='热处理'?'heat-treatment':'lane-'+i}" class="group-title"><h2>${esc(lane)}</h2></div><div class="entity-grid">${items.filter(x=>x.lane===lane).map(x=>card(x,kind)).join('')}</div>`).join('');
+ if(kind==='tools') content=[...new Set(items.map(x=>x.lane))].map((lane,i)=>`<div id="${lane==='钻孔'?'drilling':lane==='铣削'?'milling':lane==='车削'?'turning':lane==='磨削'?'grinding':lane==='热处理'?'heat-treatment':lane==='计算与通信'?'computing':'lane-'+i}" class="group-title"><h2>${esc(lane)}</h2></div><div class="entity-grid">${items.filter(x=>x.lane===lane).map(x=>card(x,kind)).join('')}</div>`).join('');
  else content=`<div class="entity-grid">${items.map(x=>card(x,kind)).join('')}</div>`;
  container.innerHTML=crumb([{name:'首页',href:root},{name:title}])+`<section class="listing"><div class="page-heading"><p class="eyebrow">THE TOOL ATLAS / ${esc(title)}</p><h1>${esc(title)}图鉴</h1><p>${esc(description)}</p></div>${content}</section>`;
 }

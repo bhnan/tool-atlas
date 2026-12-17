@@ -21,12 +21,16 @@ import furnace from './box-furnace.js';
 import furnaceParts from './box-furnace-parts.js';
 import furnaceMaterials from './furnace-materials.js';
 
-const details = { 'hand-drill': hand, 'electric-drill': electric, 'cnc-mill': cnc, 'manual-lathe': lathe, 'surface-grinder': grinder, 'box-furnace': furnace };
+import {materials as electronicMaterials,makers as electronicMakers} from './electronics.js';
+import desktop,{parts as desktopParts} from './desktop.js';
+import laptop,{parts as laptopParts} from './laptop.js';
+import smartphone,{parts as smartphoneParts} from './smartphone.js';
+const details = { 'smartphone':smartphone, 'laptop':laptop, 'desktop':desktop, 'hand-drill': hand, 'electric-drill': electric, 'cnc-mill': cnc, 'manual-lathe': lathe, 'surface-grinder': grinder, 'box-furnace': furnace };
 const collections = {
   tools: catalog.map(tool => ({...tool, detailData: details[tool.id] || null})),
-  parts: [...parts, ...electricParts, ...cncParts, ...latheParts, ...grinderParts, ...furnaceParts],
-  materials: [...materials, ...electricMaterials, ...cncMaterials, ...latheMaterials, ...grinderMaterials, ...furnaceMaterials],
-  makers: [...makers, ...electricMakers, ...cncMakers]
+  parts: [...parts, ...electricParts, ...cncParts, ...latheParts, ...grinderParts, ...desktopParts,...laptopParts,...smartphoneParts,...furnaceParts],
+  materials: [...materials, ...electricMaterials, ...cncMaterials, ...latheMaterials, ...grinderMaterials, ...furnaceMaterials,...electronicMaterials],
+  makers: [...makers, ...electricMakers, ...cncMakers,...electronicMakers]
 };
 const safeId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function validateGraph(data) {

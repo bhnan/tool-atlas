@@ -4,7 +4,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {graph,validateGraph,get,partUsers,materialUsers,makerUsers,parentParts,descendantParts,metrics,path} from '../dist/data/graph.js';
 
 test('catalog and static pages have one source of truth',()=>{
- assert.equal(graph.tools.length,12);assert.equal(graph.tools.filter(t=>t.status==='已完成').length,6);
+ assert.equal(graph.tools.length,15);assert.equal(graph.tools.filter(t=>t.status==='已完成').length,9);
  for(const kind of ['parts','materials','makers'])for(const item of graph[kind])assert(existsSync(`dist/${kind}/${item.id}/index.html`));
  for(const tool of graph.tools.filter(t=>t.status==='已完成'))assert(existsSync(`dist/${tool.detail}index.html`));
  assert.equal(path('materials','wood','../../'),'../../materials/wood/');

@@ -11,4 +11,7 @@
 <symbol id="lathe" viewBox="0 0 80 80"><path d="M8 58h64v7H8zM11 31h15v27H11zM26 41h7v12h-7M33 45h25M34 53h18v5H34zM56 41h11v17H56zM7 66h9v7H7zm57 0h9v7h-9M27 60h28"/></symbol>
 <symbol id="surface-grinder" viewBox="0 0 80 80"><path d="M7 57h66v10H7zM46 13h13v44H46zM41 27h24v11H41zM32 38h25v16H32zM16 48h47v9H16zM20 68v6h11v-6m22 0v6h11v-6"/><circle cx="47" cy="44" r="7"/></symbol>
 <symbol id="box-furnace" viewBox="0 0 80 80"><path d="M17 15h46v57H17zM25 26h30v31H25zM29 33h22M29 41h22M29 49h22M11 72h58M58 12v7"/></symbol>
+<symbol id="desktop" viewBox="0 0 80 80"><path d="M19 9H57L65 16V72H19ZM49 9V72M28 21H40M28 51H40M28 57H40M28 63H40" fill="#a7c3b9" stroke="#395d63" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="laptop" viewBox="0 0 80 80"><path d="M11 15H69V55H11ZM17 21H63V49H17ZM11 55L4 66H76L69 55M33 61H47" fill="#a7c3b9" stroke="#395d63" stroke-width="3" stroke-linejoin="round"/></symbol>
+<symbol id="smartphone" viewBox="0 0 80 80"><path d="M24 5H56Q60 5 60 9V71Q60 75 56 75H24Q20 75 20 71V9Q20 5 24 5ZM34 11H46M32 69H48" fill="#a7c3b9" stroke="#395d63" stroke-width="3" stroke-linejoin="round"/></symbol>
 </defs></svg>

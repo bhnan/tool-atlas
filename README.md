@@ -103,3 +103,19 @@ node video/electric-drill/scripts/build-scenes.mjs
 - 耐火砖照片：[Richard Webb，CC BY-SA 2.0](https://commons.wikimedia.org/wiki/File:Fire_bricks_-_geograph.org.uk_-_188503.jpg)，[许可](https://creativecommons.org/licenses/by-sa/2.0/)。
 - 陶瓷纤维保温毯照片：[Achim Hering，CC BY 3.0](https://commons.wikimedia.org/wiki/File:50mm_thick_ceramic_fibre_roll.jpg)，[许可](https://creativecommons.org/licenses/by/3.0/)。
 - 镍铬电热合金示例照片：[Stepan Drunks，CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Nichrome_wire_heating_element.jpg)，[许可](https://creativecommons.org/licenses/by-sa/4.0/)。
+
+### 计算与通信工具材料图片
+
+下表链接指向 Wikimedia Commons 原图页。站内图片均等比缩小，仅作材料示例。
+
+| 材料与原图 | 文件 | 作者 | 许可 |
+|---|---|---|---|
+| [硅](https://commons.wikimedia.org/wiki/File:SiliconCroda.jpg) | `silicon.jpg` | Enricoros | [公有领域](https://creativecommons.org/publicdomain/mark/1.0/) |
+| [铝合金](https://commons.wikimedia.org/wiki/File:Aluminium.jpg) | `alloy.jpg` | Jurii | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+| [电路板基材](https://commons.wikimedia.org/wiki/File:Pcb.jpg) | `pcb.jpg` | Humanoc | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [焊锡](https://commons.wikimedia.org/wiki/File:Solder_on_spool.jpeg) | `solder.jpg` | Wikideas1 | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| [导热硅脂](https://commons.wikimedia.org/wiki/File:Thermal_grease.jpg) | `paste.jpg` | Audriusa（据文件页推定） | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [盖板玻璃](https://commons.wikimedia.org/wiki/File:Smartphone_cracked_screen.jpg) | `glass.jpg` | Sygmoral | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [锂离子电芯材料](https://commons.wikimedia.org/wiki/File:Lipolybattery.jpg) | `cell.jpg` | Kristoferb | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [钕铁硼磁体](https://commons.wikimedia.org/wiki/File:Big_neodymium_magnet.jpg) | `magnet.jpg` | Saimon (Researcher) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| [硅橡胶](https://commons.wikimedia.org/wiki/File:Silicone_rubber_keypad_example_1.jpg) | `silicone.jpg` | John Peter Hall | [公有领域](https://creativecommons.org/publicdomain/mark/1.0/) |
